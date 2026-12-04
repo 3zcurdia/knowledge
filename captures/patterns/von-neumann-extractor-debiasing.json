@@ -1,0 +1,44 @@
+{
+  "id": "captures/patterns/von-neumann-extractor-debiasing",
+  "path": "captures/patterns/von-neumann-extractor-debiasing.md",
+  "title": "von Neumann Extractor for Debiasing Random Bits",
+  "category": "captures/patterns",
+  "type": "patterns",
+  "summary": "A von Neumann extractor converts a stream of biased but independent random bits into perfectly fair bits: pair up bits, map heads-tails to 0 and tails-heads to 1, and discard matching pairs. Even with a heavily biased source, the two mixed outcomes are equally likely, so the surviving bits are unbiased at the cost of a shorter output sequence. NIST uses this to debias raw quantum detector outputs.",
+  "keywords": [
+    "von-neumann-extractor",
+    "debiasing",
+    "random-bits",
+    "fairness",
+    "biased-source",
+    "extraction"
+  ],
+  "entities": [
+    "John von Neumann",
+    "NIST"
+  ],
+  "see_also": [
+    "captures/concepts/quantum-randomness-nist-bell-test-certification.md",
+    "captures/patterns/von-neumann-middle-square-prng.md"
+  ],
+  "source": "inbox/video/Randomness is a lie. Let me explain [uXuQF_PPg5U].md",
+  "processed_at": "2026-12-03",
+  "chunks": [
+    {
+      "section": "Algorithm",
+      "content": "## Algorithm\n\n1. Read two bits from the source.\n2. If they differ, output 0 for 01 or 1 for 10.\n3. If they are equal (00 or 11), discard both and repeat."
+    },
+    {
+      "section": "Trade-offs",
+      "content": "## Trade-offs\n\n- Output length is unpredictable and often much shorter than input.\n- Requires independent bits; not suitable for correlated sources.\n- Does not increase entropy beyond what the source already contains."
+    }
+  ],
+  "abstract": null,
+  "conclusion": null,
+  "numbers": [],
+  "servings": null,
+  "prep_time": null,
+  "cook_time": null,
+  "ingredients": [],
+  "steps": []
+}

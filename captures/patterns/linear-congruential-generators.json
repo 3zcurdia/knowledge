@@ -1,0 +1,48 @@
+{
+  "id": "captures/patterns/linear-congruential-generators",
+  "path": "captures/patterns/linear-congruential-generators.md",
+  "title": "Linear Congruential Generators and Their Hidden Planes",
+  "category": "captures/patterns",
+  "type": "patterns",
+  "summary": "LCGs generate pseudo-random numbers via X_{n+1} = (a·X_n + c) mod m, wrapping around a modulus. Small moduli repeat quickly; Java's LCG takes over 281 trillion steps. But every LCG has an unavoidable structural flaw: consecutive triples lie on parallel planes in 3D because they share one linear relation. RANDU made this obvious with only 15 planes and huge gaps; modern LCGs pack planes tightly enough to look random. Minecraft (Java edition) used an LCG for resource placement.",
+  "keywords": [
+    "lcg",
+    "linear-congruential",
+    "pseudo-random",
+    "modular-arithmetic",
+    "randu",
+    "planes",
+    "period"
+  ],
+  "entities": [
+    "RANDU",
+    "IBM",
+    "Java",
+    "Minecraft"
+  ],
+  "see_also": [
+    "captures/patterns/von-neumann-middle-square-prng.md",
+    "captures/observations/java-lcg-internal-state-leakage.md",
+    "captures/observations/minecraft-resource-prediction-via-lcg-seeds.md"
+  ],
+  "source": "inbox/video/Randomness is a lie. Let me explain [uXuQF_PPg5U].md",
+  "processed_at": "2026-12-03",
+  "chunks": [
+    {
+      "section": "The unavoidable flaw: planes in 3D",
+      "content": "## The unavoidable flaw: planes in 3D\n\nEvery LCG has a structural weakness. Take every three consecutive outputs and plot them as (x, y, z) coordinates. Because X_{n+2} is a linear function of X_{n+1} and X_n, all points lie on a set of parallel planes in the cube. The mod step creates the parallelism.\n\n- RANDU (IBM, 1960s): multiplier/modulus chosen so badly that triples form only 15 planes with huge gaps — points never fall in large regions. Used in radioactive-decay simulations and NASA Skylab instruments.\n- Modern LCGs (e.g., Java's): same plane structure, but planes are packed so tightly the cloud looks random."
+    },
+    {
+      "section": "Practical notes",
+      "content": "## Practical notes\n\n- Period length alone does not imply quality; statistical structure matters.\n- Minecraft (Java edition) used Java's LCG to place resources per chunk.\n- LCGs are fast and simple but unsuitable when unpredictability matters."
+    }
+  ],
+  "abstract": null,
+  "conclusion": null,
+  "numbers": [],
+  "servings": null,
+  "prep_time": null,
+  "cook_time": null,
+  "ingredients": [],
+  "steps": []
+}

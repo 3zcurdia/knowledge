@@ -23,7 +23,9 @@
 - [HMAC webhook verification with durable notification inbox](hmac-webhook-durable-inbox.md) — Verify signed callbacks before writing, store raw payload once, then fan out retryable event rows.
 - [Idempotent wearable ingest with row lock and upsert](idempotent-wearable-ingest-row-lock-upsert.md) — Serialize per-user pulls with a device row lock and upsert each day so replays converge.
 - [Language Paradigm Patterns in Ray Tracing Implementations](language-paradigm-patterns-ray-tracing.md) — Contrast Ruby inheritance and mutation with Elixir protocols and immutability, plus BVH and tile parallelism for ray tracing speed.
+- [Linear Congruential Generators and Their Hidden Planes](linear-congruential-generators.md) — LCG recurrence modulo m; unavoidable parallel planes in 3D, RANDU's 15-plane flaw, modern packed planes.
 - [Distributed Systems Lessons from LiveView: State Ownership and Eventual Consistency](liveview-distributed-systems-lessons.md) — Validate business rules on the backend and distinguish empty from absent state with loading indicators for eventual consistency.
+- [Monte Carlo Method: Random Sampling for Complex Outcomes](monte-carlo-method-random-sampling.md) — Estimates intractable systems by averaging many random trials, from Ulam's solitaire insight to ENIAC neutron simulations.
 - [LLM Benchmark Prompts for Text Processing](llm-benchmark-prompts-text-processing.md) — Provide reusable prompts covering writing, summarization, extraction, classification, translation, JSON, OCR, analysis, and RAG.
 - [Per-client embed snippet with loader and iframe checkout](client-embed-snippet-loader.md) — Inject a fingerprinted per-client bundle from a tiny loader, then open checkout in an iframe overlay.
 - [Agentic Workflows with Oban Pro: Cascades, Human-in-the-Loop, Grafting](oban-pro-agentic-workflows.md) — Build durable agentic workflows with Oban cascades, snoozed human checkpoints, and runtime-expanded grafted subworkflows.
@@ -41,3 +43,5 @@
 - [Defensive webhook parsing with type dispatch](stripe-webhook-defensive-dispatch.md) — Parse raw webhook payloads defensively and dispatch on normalized event type.
 - [Two-stage exact-then-fulltext search with success flag](two-stage-exact-then-search.md) — Try cheap exact match first, fall back to full-text search only on miss.
 - [Two-Track Workflow for Coding Agents](two-track-workflow-coding-agents.md) — Run a high-attention spec track in parallel with a low-attention implementation track because human specification is the bottleneck.
+- [von Neumann Extractor for Debiasing Random Bits](von-neumann-extractor-debiasing.md) — Converts biased independent bits into fair bits by discarding matching pairs.
+- [von Neumann Middle-Square Pseudo-Random Number Generator](von-neumann-middle-square-prng.md) — Generates pseudo-random numbers by squaring a seed and extracting middle digits; short cycles and traps.

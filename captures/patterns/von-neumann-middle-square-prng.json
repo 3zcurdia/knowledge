@@ -1,0 +1,45 @@
+{
+  "id": "captures/patterns/von-neumann-middle-square-prng",
+  "path": "captures/patterns/von-neumann-middle-square-prng.md",
+  "title": "von Neumann Middle-Square Pseudo-Random Number Generator",
+  "category": "captures/patterns",
+  "type": "patterns",
+  "summary": "Von Neumann's middle-square method generates pseudo-random numbers by squaring a seed and extracting the middle digits; invented in 1947 for ENIAC. Sequences look patternless but are short-lived: a 4-digit seed like 2137 enters a 4-cycle after 43 steps, two-thirds of seeds hit that loop, one in five collapse to zero, and all seeds reach one of eight traps. The ENIAC team used 8-digit seeds and restarted after 2,000 hand-tested numbers. Deterministic, predictable, and loop-prone.",
+  "keywords": [
+    "middle-square",
+    "pseudo-random",
+    "prng",
+    "von-neumann",
+    "eniac",
+    "seed",
+    "cycle"
+  ],
+  "entities": [
+    "John von Neumann",
+    "ENIAC"
+  ],
+  "see_also": [
+    "captures/patterns/monte-carlo-method-random-sampling.md",
+    "captures/patterns/linear-congruential-generators.md"
+  ],
+  "source": "inbox/video/Randomness is a lie. Let me explain [uXuQF_PPg5U].md",
+  "processed_at": "2026-12-03",
+  "chunks": [
+    {
+      "section": "How it works",
+      "content": "## How it works\n\n1. Pick a seed with an even digit count (4 or 8 digits).\n2. Square it.\n3. Pad with leading zeros to double the digit count.\n4. Take the middle digits as the next number.\n5. Repeat."
+    },
+    {
+      "section": "Limitations",
+      "content": "## Limitations\n\n- Deterministic: same seed produces the same sequence.\n- Short cycles and traps (loops, zero collapse).\n- Hidden patterns may remain even in long-looking sequences.\n- Predictable if the seed is known."
+    }
+  ],
+  "abstract": null,
+  "conclusion": null,
+  "numbers": [],
+  "servings": null,
+  "prep_time": null,
+  "cook_time": null,
+  "ingredients": [],
+  "steps": []
+}

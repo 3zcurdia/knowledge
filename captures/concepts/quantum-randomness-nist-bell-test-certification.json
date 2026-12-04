@@ -1,0 +1,45 @@
+{
+  "id": "captures/concepts/quantum-randomness-nist-bell-test-certification",
+  "path": "captures/concepts/quantum-randomness-nist-bell-test-certification.md",
+  "title": "Quantum Randomness and NIST Bell-Test Certification",
+  "category": "captures/concepts",
+  "type": "concepts",
+  "summary": "NIST certifies genuine randomness using entangled photon pairs measured 110 m apart at randomly chosen angles; a Bell-inequality violation proves the detector outputs contain unpredictability no locally predetermined answer could produce. Measurement choices themselves need randomness (purified from pretty-good sources), and the raw biased bits are debiased with a von Neumann extractor. Using quasar light to choose measurement angles pushes the freedom-of-choice loophole billions of years back. The result is certifiably random bits, but requires heavy, carefully shielded equipment.",
+  "keywords": [
+    "quantum-randomness",
+    "nist",
+    "bell-inequality",
+    "entanglement",
+    "photon",
+    "certification",
+    "unpredictability"
+  ],
+  "entities": [
+    "NIST",
+    "Albert Einstein"
+  ],
+  "see_also": [
+    "captures/patterns/von-neumann-extractor-debiasing.md",
+    "captures/concepts/cryptographically-secure-prngs-via-encryption.md"
+  ],
+  "source": "inbox/video/Randomness is a lie. Let me explain [uXuQF_PPg5U].md",
+  "processed_at": "2026-12-03",
+  "chunks": [
+    {
+      "section": "Purifying the bits",
+      "content": "## Purifying the bits\n\n- Measurement choices need randomness too (\"it takes randomness to make randomness\"), taken from pretty-good sources.\n- Raw detector outputs are biased (more zeros than ones). A von Neumann extractor converts biased but independent bits into perfectly fair bits at the cost of length.\n- The freedom-of-choice loophole: an adversary might influence measurement choices. Using light from distant quasars to pick angles pushes that possibility billions of years back in time."
+    },
+    {
+      "section": "Caveats",
+      "content": "## Caveats\n\nThe certification assumes independent measurement choices, no faster-than-light signaling, accurate timing/distance, and faithful secure recording. Producing these bits requires heavy, carefully shielded equipment."
+    }
+  ],
+  "abstract": null,
+  "conclusion": null,
+  "numbers": [],
+  "servings": null,
+  "prep_time": null,
+  "cook_time": null,
+  "ingredients": [],
+  "steps": []
+}

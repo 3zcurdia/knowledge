@@ -27,4 +27,5 @@
 - [Loop Engineering: The Hype-Skepticism View](loop-engineering-hype-skepticism.md) — Loop engineering merely relabels prompt and context engineering and cannot verify architecture, maintainability, or design quality.
 - [PostGIS Daily Replication Over Live Proxy](postgis-daily-replication-over-live-proxy.md) — Nearest-cities queries use daily replicated tables for fast indexed reads because static city data tolerates sync lag.
 - [PWA Offline Mode: IndexedDB Queue Over Native Asset Handling](pwa-offline-mode-indexeddb-queue.md) — Offline PWA serves a minimal cached page and queues photos in IndexedDB for upload after connectivity returns.
+- [Slot Machine PRNG Timing Exploit](slot-machine-prng-timing-exploit.md) — Casino fraud scheme using a reverse-engineered slot RNG with quarter-second vibration timing cues.
 - [TPU vs GPU Microarchitecture Trade-offs](tpu-vs-gpu-microarchitecture-tradeoffs.md) — TPU v1 spends 2% of its die on control logic and beats K80 15x at half the power; GPUs answer with tensor cores.

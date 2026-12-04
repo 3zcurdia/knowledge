@@ -1,0 +1,47 @@
+{
+  "id": "captures/patterns/monte-carlo-method-random-sampling",
+  "path": "captures/patterns/monte-carlo-method-random-sampling.md",
+  "title": "Monte Carlo Method: Random Sampling for Complex Outcomes",
+  "category": "captures/patterns",
+  "type": "patterns",
+  "summary": "Monte Carlo simulation estimates systems with too many possibilities to enumerate by running many random trials and averaging outcomes. Stanislaw Ulam conceived it in 1946 while recovering from encephalitis, realizing that solitaire odds could be estimated by dealing 100 hands instead of solving 52! shuffles, then applying the idea to neutron transport at Los Alamos. John von Neumann ran the first computerized version on ENIAC in 1947-1948, tracking 100 neutrons through thousands of collisions in about 5 hours and inventing the middle-square PRNG to supply randomness. The method spread across physics, finance, and engineering, but depends on a randomness source whose pseudo-random substitutes carry failure modes like loops and predictability.",
+  "keywords": [
+    "monte-carlo",
+    "random-sampling",
+    "simulation",
+    "neutron-transport",
+    "ulam",
+    "von-neumann",
+    "eniac"
+  ],
+  "entities": [
+    "Stanislaw Ulam",
+    "John von Neumann",
+    "ENIAC",
+    "Los Alamos"
+  ],
+  "see_also": [
+    "captures/patterns/von-neumann-middle-square-prng.md",
+    "captures/patterns/linear-congruential-generators.md"
+  ],
+  "source": "inbox/video/Randomness is a lie. Let me explain [uXuQF_PPg5U].md",
+  "processed_at": "2026-12-03",
+  "chunks": [
+    {
+      "section": "How a single trial works",
+      "content": "## How a single trial works\n\n- Start with a neutron (or card hand, or any stochastic process).\n- At each interaction, draw a random number and map it to an outcome using measured probabilities for that neutron's speed and material.\n- Update state (speed, direction) and repeat.\n- Average results across many trials to estimate the aggregate (e.g., whether a chain reaction sustains)."
+    },
+    {
+      "section": "Why it matters",
+      "content": "## Why it matters\n\nMonte Carlo turned an intractable combinatorial problem into a feasible statistical one, and spread from Los Alamos to physics, finance, and engineering. Its limitation: it needs a source of randomness; pseudo-random numbers suffice for simulation but introduce their own failure modes (loops, hidden patterns, predictability)."
+    }
+  ],
+  "abstract": null,
+  "conclusion": null,
+  "numbers": [],
+  "servings": null,
+  "prep_time": null,
+  "cook_time": null,
+  "ingredients": [],
+  "steps": []
+}
