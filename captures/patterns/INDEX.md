@@ -35,6 +35,7 @@
 - [Reusable Drag-and-Drop Image Upload Custom Element in Rails](rails-image-upload-custom-element.md) — Implement a framework-independent image-upload Web Component that manages its own file input, previews, drag feedback, and removal.
 - [ReqLLM: Composable LLM Interactions via Req Plugins](reqllm-llm-plugins-elixir.md) — Access many LLM providers through composable Req plugins with typed structs, streaming, cost tracking, and middleware support.
 - [Role-constrained routing via Warden](role-constrained-routing-warden.md) — Pick role landing pages in routes with a tiny Warden matcher and gate Sidekiq to admins.
+- [Building a Safe Image Proxy in Phoenix](safe-image-proxy-phoenix.md) — Signed Phoenix proxy for remote images with SSRF defenses, streaming limits, and sandboxed responses.
 - [Serial-number decoder family via template-method + named captures](serial-decoder-template-method.md) — Decode manufacture dates from vendor serials with one regex subclass per vendor.
 - [Simplified DDD in Elixir with Ecto](simplified-ddd-elixir-ecto.md) — Structure Elixir apps with Ecto-backed aggregates, plain domain events, application-service contexts, and separate query modules.
 - [Simulated Annealing for Constrained Optimization](simulated-annealing-constrained-optimization.md) — Heuristic search that accepts worsening moves early, then cools toward near-optimal constrained solutions.

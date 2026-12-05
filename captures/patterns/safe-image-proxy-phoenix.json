@@ -1,0 +1,88 @@
+{
+  "id": "captures/patterns/safe-image-proxy-phoenix",
+  "path": "captures/patterns/safe-image-proxy-phoenix.md",
+  "title": "Building a Safe Image Proxy in Phoenix",
+  "category": "captures/patterns",
+  "type": "patterns",
+  "summary": "How to build a safe image proxy in Phoenix/Elixir to fix broken hotlinked images and CSP restrictions. Covers signing proxy URLs with Plug.Crypto.MessageVerifier to prevent open-proxy abuse, rewriting Markdown image URLs, and defensive fetching: resolve and block private/loopback/link-local/IPv6-mapped addresses, manually follow redirects with per-hop validation, stream with size limits, allow only raster content types (no SVG), omit Referer, and serve with sandboxed CSP/nosniff headers. Includes Req testing patterns and notes on DNS rebinding, caching, and when stripping images is better.",
+  "keywords": [
+    "phoenix",
+    "elixir",
+    "image-proxy",
+    "ssrf",
+    "hotlinking",
+    "csp",
+    "req",
+    "url-signing"
+  ],
+  "entities": [
+    "Phoenix",
+    "Elixir",
+    "Plug.Crypto.MessageVerifier",
+    "Phoenix.Token",
+    "Req",
+    "Req.Test",
+    "Content Security Policy"
+  ],
+  "see_also": [],
+  "source": "inbox/articles/🐥 Building a Safe Image Proxy in Phoenix.md",
+  "processed_at": "2026-12-04",
+  "chunks": [
+    {
+      "section": "The idea",
+      "content": "## The idea\n\n1. Rewrite every remote image URL in your content to point to your own server.\n2. When the browser requests it, fetch the original image server-side and stream it back.\n\nBecause the image now comes from your own origin, CSP can allow it. Because your server makes the request without a `Referer`, most hotlink protection does not trigger.\n\nThe catch: the service makes HTTP requests to URLs chosen by someone else. That is exactly the shape of an SSRF vulnerability, so most of the work is making it safe.\n"
+    },
+    {
+      "section": "Sign the URLs",
+      "content": "## Sign the URLs\n\nAn unauthenticated `/proxy?url=...` endpoint is an open proxy. Only proxy URLs that your own code generated. Sign the source URL and put the signature in the path:\n\n```elixir\ndef path(src), do: \"/proxy/image/\" <> sign(src)\n\ndef verify(token), do: Plug.Crypto.MessageVerifier.verify(token, secret())\n\ndefp sign(src), do: Plug.Crypto.MessageVerifier.sign(src, secret())\n\ndefp secret do\n  base = MyAppWeb.Endpoint.config(:secret_key_base)\n  Plug.Crypto.KeyGenerator.generate(base, \"image proxy\")\nend\n```\n\nNotes:\n\n- `MessageVerifier` is deterministic: the same URL always gives the same token. `Phoenix.Token` includes a timestamp, which would make every render produce a different URL. That breaks HTTP caching and any cache of rendered HTML.\n- Deriving the key with a dedicated salt keeps the proxy’s signatures separate from your other uses of the secret.\n- Signing is not a complete defense. The URLs still originate from third-party pages, so the fetch itself has to be safe too.\n"
+    },
+    {
+      "section": "Rewrite the content",
+      "content": "## Rewrite the content\n\nIf your content is Markdown, a regular expression over the image syntax is enough for a first version:\n\n```elixir\n@image ~r/!\\[([^\\]]*)\\]\\((https?:\\/\\/[^)\\s]+)((?:\\s+\"[^\"]*\")?)\\)/\n\ndef rewrite_markdown(markdown) do\n  Regex.replace(@image, markdown, fn _, alt, src, title ->\n    \"![#{alt}](#{path(src)}#{title})\"\n  end)\nend\n```\n\nOnly absolute `http(s)` sources are rewritten. Relative paths and `data:` URIs stay untouched. Known limitation: an image example inside a code block gets rewritten too. If that matters, rewrite on the parsed AST instead.\n"
+    },
+    {
+      "section": "Fetch defensively",
+      "content": "## Fetch defensively\n\nThis is the dangerous part.\n"
+    },
+    {
+      "section": "Block private addresses",
+      "content": "## Block private addresses\n\nBefore connecting, resolve the host and refuse anything that isn’t a public address: loopback, private ranges, link-local (which includes cloud metadata endpoints), carrier-grade NAT, and multicast. Don’t forget IPv6, including IPv4-mapped addresses like `::ffff:127.0.0.1`.\n\n```elixir\ndef public_address?({a, b, _, _}) do\n  not (a in [0, 10, 127] or\n         a >= 224 or\n         (a == 100 and b in 64..127) or\n         (a == 169 and b == 254) or\n         (a == 172 and b in 16..31) or\n         (a == 192 and b == 168))\nend\n\ndef public_address?({0, 0, 0, 0, 0, 0xFFFF, hi, lo}) do\n  public_address?({div(hi, 256), rem(hi, 256), div(lo, 256), rem(lo, 256)})\nend\n\ndef public_address?({0, 0, 0, 0, 0, 0, 0, _}), do: false\ndef public_address?({first, _, _, _, _, _, _, _}) when first in 0xFC00..0xFDFF, do: false\ndef public_address?({first, _, _, _, _, _, _, _}) when first in 0xFE80..0xFEBF, do: false\ndef public_address?({first, _, _, _, _, _, _, _}) when first >= 0xFF00, do: false\ndef public_address?({_, _, _, _, _, _, _, _}), do: true\n```\n\nCheck *every* address a hostname resolves to, not just the first.\n"
+    },
+    {
+      "section": "Follow redirects yourself",
+      "content": "## Follow redirects yourself\n\nIf the HTTP client follows redirects automatically, an attacker can point a public URL at `http://169.254.169.254/...`, and your check on the first host is useless. Turn automatic redirects off, follow them manually with a small limit, and run the full validation on every hop:\n\n```elixir\ndefp fetch(_src, hops_left) when hops_left < 0, do: {:error, :too_many_redirects}\n\ndefp fetch(src, hops_left) do\n  with {:ok, uri} <- parse(src),\n       :ok <- ensure_public_host(uri.host),\n       {:ok, response} <- request(src) do\n    handle_response(response, src, hops_left)\n  end\nend\n```\n"
+    },
+    {
+      "section": "Limit what you accept",
+      "content": "## Limit what you accept\n\n- **Timeouts.** A slow host shouldn’t tie up a worker. Use a short receive timeout and disable retries.\n- **Size.** Stream the body and stop once it passes a limit (say 10 MB), rather than loading whatever the server sends into memory.\n- **Content type.** Allow a short list of raster formats: PNG, JPEG, GIF, WebP, and AVIF. Leave SVG out. It can contain script, and serving it from your origin is an XSS risk.\n\nWith Req, the streaming limit looks like this. The accumulator lives on the response:\n\n```elixir\ndefp collect({:data, data}, {request, response}) do\n  chunks = Req.Response.get_private(response, :chunks, [])\n  size = Req.Response.get_private(response, :size, 0) + byte_size(data)\n\n  response =\n    response\n    |> Req.Response.put_private(:chunks, [data | chunks])\n    |> Req.Response.put_private(:size, size)\n\n  if size > @max_bytes do\n    {:halt, {request, Req.Response.put_private(response, :too_large, true)}}\n  else\n    {:cont, {request, response}}\n  end\nend\n```\n"
+    },
+    {
+      "section": "Don’t send a referer",
+      "content": "## Don’t send a referer\n\nSimply don’t set one. Send a plain user agent and an `Accept: image/*` header.\n"
+    },
+    {
+      "section": "Serve the response safely",
+      "content": "## Serve the response safely\n\nThe controller verifies the token, fetches the image, and responds. Even though you only allow raster images, add defense in depth:\n\n```elixir\ndef show(conn, %{\"token\" => token}) do\n  with {:ok, src} <- ImageProxy.verify(token),\n       {:ok, body, content_type} <- ImageProxy.fetch(src) do\n    conn\n    |> put_resp_content_type(content_type, nil)\n    |> put_resp_header(\"cache-control\", \"public, max-age=604800, immutable\")\n    |> put_resp_header(\"content-security-policy\", \"default-src 'none'; sandbox\")\n    |> put_resp_header(\"x-content-type-options\", \"nosniff\")\n    |> send_resp(200, body)\n  else\n    _ -> send_resp(conn, 404, \"\")\n  end\nend\n```\n\nAlways return a plain 404 on failure. Don’t leak the reason to the client. Log it instead.\n\nPut the route in a scope with no browser pipeline. An image doesn’t need a session, CSRF protection, or HTML security headers.\n"
+    },
+    {
+      "section": "Testing",
+      "content": "## Testing\n\nReq’s `plug` option lets you stub the remote server without any network access:\n\n```elixir\nReq.Test.stub(ImageProxy, fn conn ->\n  conn\n  |> Plug.Conn.put_resp_content_type(\"image/png\")\n  |> Plug.Conn.send_resp(200, png)\nend)\n\nassert {:ok, ^png, \"image/png\"} = ImageProxy.fetch(\"https://93.184.216.34/a.png\")\n```\n\nUsing an IP literal in the test URL avoids a real DNS lookup. Tests worth writing:\n\n- the token round-trips, and a tampered or garbage token is rejected\n- tokens are deterministic\n- loopback, private, link-local, and IPv4-mapped IPv6 hosts are refused\n- non-`http(s)` schemes are refused\n- SVG and other content types are refused\n- an oversized body is refused\n- a redirect to a private address is refused\n- a redirect loop gives up\n- no `Referer` header is sent\n"
+    },
+    {
+      "section": "Pitfalls",
+      "content": "## Pitfalls\n\n- **Hidden middleware can block the route.** If you have a plug that blocks suspicious paths (many apps do, to deflect scanners), a path like `/proxy/...` may be on its list. Tests may get a friendly “not found” page with a 200 status until the route is allowlisted.\n- **Where Req keeps streaming state.** With `into:` as a function, the accumulator is `{request, response}`, and the final response is built from the one you return. State stored on the request is gone by the time you get the result. Store it on the response.\n- **Sigils and parentheses.** `~s(...)` breaks as soon as your test string contains parentheses. Use `~s|...|`.\n"
+    },
+    {
+      "section": "Limitations and when to use",
+      "content": "## Limitations and when to use\n\n- **DNS rebinding.** The code resolves the host to validate it, then the HTTP client resolves it again to connect. A hostile DNS server could answer differently the second time. Closing that gap means connecting to the validated IP while still sending the right `Host` header and TLS server name. Signed URLs shrink the exposure but don’t remove it.\n- **Server-side caching.** The `Cache-Control` header lets browsers and CDNs cache, but your server will still refetch on a cold cache. A CDN in front is the cheapest fix. Storing the images yourself also keeps them alive after the source disappears.\n- **Cost.** You pay for the bandwidth and re-serve other people’s images.\n\nNot always worth doing. If you don’t care about the images, stripping them is simpler, has no attack surface, and costs nothing to run. Before building a proxy, check *why* the images are broken. If it’s your own CSP, the cheapest fix may be a configuration change. If it’s `Referer`-based hotlink protection, a `no-referrer` referrer policy on the images may be enough.\n\nThe proxy earns its place when you want the images, the hosts really do block direct loading, and you’re willing to own the security and operations that come with fetching URLs on behalf of the internet.\n"
+    }
+  ],
+  "abstract": null,
+  "conclusion": null,
+  "numbers": [],
+  "servings": null,
+  "prep_time": null,
+  "cook_time": null,
+  "ingredients": [],
+  "steps": []
+}
