@@ -29,6 +29,10 @@
   "processed_at": "2026-12-04",
   "chunks": [
     {
+      "section": "",
+      "content": "\nProxy remote images through your own origin to avoid broken hotlinked images and restrictive Content Security Policy (CSP) rules. Treat the proxy as an SSRF surface: only proxy signed URLs and validate every fetch.\n"
+    },
+    {
       "section": "The idea",
       "content": "## The idea\n\n1. Rewrite every remote image URL in your content to point to your own server.\n2. When the browser requests it, fetch the original image server-side and stream it back.\n\nBecause the image now comes from your own origin, CSP can allow it. Because your server makes the request without a `Referer`, most hotlink protection does not trigger.\n\nThe catch: the service makes HTTP requests to URLs chosen by someone else. That is exactly the shape of an SSRF vulnerability, so most of the work is making it safe.\n"
     },

@@ -5,8 +5,34 @@
   "category": "captures/observations",
   "type": "observations",
   "summary": "Loop engineering replaces direct agent prompting with designing the system that prompts the agent on a cadence. A loop consists of five building blocks — automations (scheduled discovery and triage), worktrees (parallel isolation), skills (project knowledge that compounds across runs), plugins and MCP connectors (real-tool access), and sub-agents (separation of maker from checker) — plus a sixth: persistent memory on disk because the model forgets between runs. Both Claude Code and Codex ship the same five blocks under different names, so the loop is portable across tools. The three problems that get sharper as the loop gets better: verification is still on you, comprehension debt grows unless you read what the loop wrote, and cognitive surrender is the comfortable failure mode — same action, opposite result depending on whether you build the loop to move faster on work you understand or to avoid understanding the work entirely.",
-  "keywords": ["loop-engineering", "coding-agents", "automations", "worktrees", "skills", "plugins", "sub-agents", "agentic-coding", "comprehension-debt", "cognitive-surrender", "claude-code", "codex"],
-  "entities": ["Claude Code", "Codex", "MCP", "GitHub Actions", "Linear", "SKILL.md", "steipete", "bcherny", "Peter Steinberger", "Addy Osmani", "Anthropic", "OpenAI"],
+  "keywords": [
+    "loop-engineering",
+    "coding-agents",
+    "automations",
+    "worktrees",
+    "skills",
+    "plugins",
+    "sub-agents",
+    "agentic-coding",
+    "comprehension-debt",
+    "cognitive-surrender",
+    "claude-code",
+    "codex"
+  ],
+  "entities": [
+    "Claude Code",
+    "Codex",
+    "MCP",
+    "GitHub Actions",
+    "Linear",
+    "SKILL.md",
+    "steipete",
+    "bcherny",
+    "Peter Steinberger",
+    "Addy Osmani",
+    "Anthropic",
+    "OpenAI"
+  ],
   "see_also": [
     "../patterns/two-track-workflow-coding-agents.md",
     "loop-engineering-hype-skepticism.md",
@@ -17,7 +43,7 @@
   "chunks": [
     {
       "section": "",
-      "content": "Loop engineering is replacing yourself as the person who prompts the agent. You design the system that does it instead. A loop is a recursive goal — you define a purpose and the AI iterates until complete. It's roughly five building blocks, and Claude Code and Codex both have all five now.\n\n> Source: x.com/addyosmani/status/2064127981161959567 (Addy Osmani, 2026-06-08)\n"
+      "content": "\nLoop engineering is replacing yourself as the person who prompts the agent. You design the system that does it instead. A loop is a recursive goal — you define a purpose and the AI iterates until complete. It's roughly five building blocks, and Claude Code and Codex both have all five now.\n\n> Source: x.com/addyosmani/status/2064127981161959567 (Addy Osmani, 2026-06-08)\n"
     },
     {
       "section": "The shift",

@@ -192,6 +192,17 @@ Schema mirrors `process-inbox`:
 The `## See also` section and the provenance footer are **excluded** from `chunks` —
 they are metadata, not retrievable content.
 
+### Log
+
+After a connection pair is saved, append one entry to the repo-root `log.md`
+(append-only; never rewrite past entries):
+
+```markdown
+## [YYYY-MM-DD] connection | <bridge as title>
+- Sources: <path A>, <path B>
+- Wrote: notes/connections/<file>.md (+ json)
+```
+
 ---
 
 ## Step 5 — Summary

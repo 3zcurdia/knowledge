@@ -5,9 +5,31 @@
   "category": "captures/patterns",
   "type": "patterns",
   "summary": "BitNet is Microsoft's 1-bit LLM architecture using ternary weights {-1, 0, +1} requiring 1.58 bits per weight. It replaces standard linear layers with BitLinear (ternary weights, 8-bit activations) while keeping surrounding components in full precision. Quantization-aware training maintains full-precision master weights while simulating ternary quantization during forward passes, using straight-through estimator for gradient flow. ELUT bitpacking achieves 1.67 bits/weight by grouping 3 values into 5-bit codes. BitNet achieves 9x GPU speedup, matching FP16 performance at 3B parameters.",
-  "keywords": ["bitnet", "ternary", "1-bit-llm", "quantization-aware-training", "bitlinear", "bitpacking", "elut", "ste"],
-  "entities": ["BitNet", "BitLinear", "Microsoft", "HuggingFace", "Llama 3.2", "Gemma 3", "Qwen 2.5", "A100", "DeepSeek R1"],
-  "see_also": ["captures/patterns/quantization-fundamentals-llms.md"],
+  "keywords": [
+    "bitnet",
+    "ternary",
+    "1-bit-llm",
+    "quantization-aware-training",
+    "bitlinear",
+    "bitpacking",
+    "elut",
+    "ste"
+  ],
+  "entities": [
+    "BitNet",
+    "BitLinear",
+    "Microsoft",
+    "HuggingFace",
+    "Llama 3.2",
+    "Gemma 3",
+    "Qwen 2.5",
+    "A100",
+    "DeepSeek R1"
+  ],
+  "see_also": [
+    "quantization-fundamentals-llms.md",
+    "../numbers/bitnet-b158-performance-scaling.md"
+  ],
   "source": "inbox/articles/1-bit-quantization.md",
   "processed_at": "2026-07-14",
   "chunks": [

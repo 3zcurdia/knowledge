@@ -5,15 +5,49 @@
   "category": "captures/observations",
   "type": "observations",
   "summary": "Invision AI replaced a fragmented C++, Go, Python, and JavaScript stack with Elixir for real-time mobility systems (vehicle occupancy and incident detection). BEAM message-passing concurrency and supervisors give fault tolerance; Phoenix LiveView server-owned rendering removed client-side JS; REPL introspection inspects live GenServer state and CPU in production; the team went from zero Elixir to merged PRs in two weeks. Tooling: Oban for jobs, Telemetry to Prometheus, Ecto for composable SQL. One engineer shipped a production-ready full-stack app in two months.",
-  "keywords": ["elixir", "phoenix", "liveview", "beam", "oban", "ecto", "telemetry", "mobility", "migration"],
-  "entities": ["Invision AI", "Elixir", "BEAM", "Phoenix", "LiveView", "Django", "Go", "C++", "Python", "JavaScript", "Oban", "Telemetry", "Prometheus", "Ecto", "GenServer", "Elixir School", "Elixir in Action"],
-  "see_also": [],
+  "keywords": [
+    "elixir",
+    "phoenix",
+    "liveview",
+    "beam",
+    "oban",
+    "ecto",
+    "telemetry",
+    "mobility",
+    "migration"
+  ],
+  "entities": [
+    "Invision AI",
+    "Elixir",
+    "BEAM",
+    "Phoenix",
+    "LiveView",
+    "Django",
+    "Go",
+    "C++",
+    "Python",
+    "JavaScript",
+    "Oban",
+    "Telemetry",
+    "Prometheus",
+    "Ecto",
+    "GenServer",
+    "Elixir School",
+    "Elixir in Action"
+  ],
+  "see_also": [
+    "../patterns/elixir-testing-philosophy.md",
+    "../patterns/simplified-ddd-elixir-ecto.md",
+    "../patterns/oban-pro-agentic-workflows.md",
+    "../patterns/liveview-distributed-systems-lessons.md",
+    "joy-of-functional-languages.md"
+  ],
   "source": "inbox/articles/Elixir A Journey to Simplifying System Architecture.md",
   "processed_at": "2026-07-02",
   "chunks": [
     {
       "section": "",
-      "content": "Invision AI replaced a fragmented stack of C++, Go, Python, and JavaScript with Elixir for their real-time mobility systems (vehicle occupancy detection, incident detection).\n"
+      "content": "\nInvision AI replaced a fragmented stack of C++, Go, Python, and JavaScript with Elixir for their real-time mobility systems (vehicle occupancy detection, incident detection).\n"
     },
     {
       "section": "Why Elixir",
@@ -21,7 +55,11 @@
     },
     {
       "section": "Key Tools",
-      "content": "## Key Tools\n\n- **Oban** for job scheduling with queues, retries, and monitoring\n- **Telemetry** package for metrics export to Prometheus\n- **Ecto** for composable SQL queries\n"
+      "content": "## Key Tools\n\n- **Oban** for job scheduling with queues, retries, and monitoring\n- **Telemetry** package for metrics export to Prometheus\n- **Ecto** for composable SQL queries\n- **Permit** for attribute-based access control (ABAC) with Ecto, Phoenix, LiveView, and Absinthe integrations\n"
+    },
+    {
+      "section": "Authorization with Permit",
+      "content": "## Authorization with Permit\n\nThe Permit library provides ABAC for Elixir applications. Four libraries: base `permit`, `permit_ecto`, `permit_phoenix`, `permit_absinthe`. DSL-free syntax inspired by Ruby's CanCan, with only positive declarations (no `cannot`).\n\nACL, RBAC, and ReBAC are all reducible to Permit's ABAC model. Rules can be based on specific user IDs (ACL), roles (RBAC), or relationship entities (ReBAC). Generates Ecto queries from conditions — `accessible_by` fetches only authorized records.\n"
     },
     {
       "section": "Results",

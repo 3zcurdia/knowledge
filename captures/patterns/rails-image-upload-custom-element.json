@@ -5,9 +5,26 @@
   "category": "captures/patterns",
   "type": "patterns",
   "summary": "A self-contained Web Component (<image-upload>) for drag-and-drop image uploads in Rails forms. Unlike Stimulus controllers, custom elements work anywhere without data attributes or controller targets—just drop the tag in a view. The component creates its own hidden file input appended directly to the form (auto-detected or supplied via a form attribute), handles drag-and-drop with data-drag-active visual feedback, renders previews using FileReader, and supports removal via data-remove-image. Appending the input to the form (not the component) ensures Rails params receive the file, and for has_one_attached submitting an empty input removes the attachment.",
-  "keywords": ["rails", "web-components", "custom-element", "image-upload", "drag-and-drop", "active-storage", "forms"],
-  "entities": ["<image-upload>", "Stimulus", "FileReader", "has_one_attached", "data-drag-active", "data-remove-image"],
-  "see_also": [],
+  "keywords": [
+    "rails",
+    "web-components",
+    "custom-element",
+    "image-upload",
+    "drag-and-drop",
+    "active-storage",
+    "forms"
+  ],
+  "entities": [
+    "<image-upload>",
+    "Stimulus",
+    "FileReader",
+    "has_one_attached",
+    "data-drag-active",
+    "data-remove-image"
+  ],
+  "see_also": [
+    "custom-html-elements-llm-chat.md"
+  ],
   "source": "inbox/articles/Reusable drag-and-drop image preview in Rails.md",
   "processed_at": "2026-07-02",
   "chunks": [

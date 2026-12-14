@@ -39,6 +39,7 @@ export default function (eleventyConfig) {
     "web/_site/**",
     "web/README.md",
     "inbox/**",
+    "raw/**",
     "scripts/**",
     ".git/**",
     ".github/**",

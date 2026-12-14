@@ -19,6 +19,5 @@ The certification assumes independent measurement choices, no faster-than-light 
 ## See also
 
 - [von Neumann Extractor for Debiasing Random Bits](../patterns/von-neumann-extractor-debiasing.md)
-- [Cryptographically Secure PRNGs via Encryption](cryptographically-secure-prngs-via-encryption.md)
 
 > Source: inbox/video/Randomness is a lie. Let me explain [uXuQF_PPg5U].md · processed 2026-12-03

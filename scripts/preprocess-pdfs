@@ -11,9 +11,34 @@ if [[ ! -d "$INBOX_DIR" ]]; then
     exit 1
 fi
 
+# Archive a processed source instead of deleting it: move it under
+# raw/processed/<YYYY-MM-DD>/<path relative to inbox/>, suffixing -2, -3, ...
+# on collision so an archived copy is never overwritten.
+archive_source() {
+    local src="$1"
+    local rel="${src#$INBOX_DIR/}"
+    local today dest_dir dest file_name stem ext n
+    today="$(date +%Y-%m-%d)"
+    dest_dir="$KB_ROOT/raw/processed/$today/$(dirname "$rel")"
+    mkdir -p "$dest_dir"
+    file_name="$(basename "$src")"
+    dest="$dest_dir/$file_name"
+    if [[ -e "$dest" ]]; then
+        stem="${file_name%.*}"
+        ext="${file_name##*.}"
+        n=2
+        while [[ -e "$dest_dir/${stem}-${n}.${ext}" ]]; do
+            n=$((n + 1))
+        done
+        dest="$dest_dir/${stem}-${n}.${ext}"
+    fi
+    mv "$src" "$dest"
+    echo "$dest"
+}
+
 found=0
 converted=0
-deleted=0
+archived=0
 
 while IFS= read -r -d '' pdf; do
     found=$((found + 1))
@@ -47,14 +72,14 @@ while IFS= read -r -d '' pdf; do
 
     converted=$((converted + 1))
 
-    # Delete source PDF on successful conversion
-    rm "$pdf"
-    deleted=$((deleted + 1))
-    echo "Deleted source: $pdf"
+    # Archive source PDF on successful conversion (never delete it)
+    archived_path="$(archive_source "$pdf")"
+    archived=$((archived + 1))
+    echo "Archived source: $pdf -> $archived_path"
 done < <(find "$INBOX_DIR" -type f -name '*.pdf' -print0)
 
 if [[ $found -eq 0 ]]; then
     echo "No PDFs found in inbox/."
 else
-    echo "Done. $found PDF(s) found, $converted converted, $deleted deleted."
+    echo "Done. $found PDF(s) found, $converted converted, $archived archived."
 fi

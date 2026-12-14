@@ -5,8 +5,25 @@
   "category": "captures/observations",
   "type": "observations",
   "summary": "Maximilian Schwarzmüller's pushback to Peter Steinberger's loop engineering post: the technique is real, the rebrand is not. The industry has been renaming the same underlying problem (right context at the right moment) on a regular cadence — prompt engineering, context engineering, loop engineering — and each rename carries an implicit promise it does not keep. The Ralph Loop already shipped as a primitive into Claude Code and Codex, and the result was the same tools, not autonomous software production. Agents are genuinely good at verifiable tasks (combine PDFs, hit a size target, iterate until the check passes) but cannot verify whether an architecture will hold, whether abstractions are right, or whether the code is readable in six months. The hype-cycle frustration is real: the right posture is to be neither the first to ship on a renamed primitive nor the last to use the underlying technique.",
-  "keywords": ["loop-engineering", "hype-cycle", "coding-agents", "ralph-loop", "ai-hype", "skepticism", "prompt-engineering", "context-engineering", "verifiable-tasks", "software-quality"],
-  "entities": ["Peter Steinberger", "Maximilian Schwarzmüller", "Claude Code", "Codex", "Ralph Loop"],
+  "keywords": [
+    "loop-engineering",
+    "hype-cycle",
+    "coding-agents",
+    "ralph-loop",
+    "ai-hype",
+    "skepticism",
+    "prompt-engineering",
+    "context-engineering",
+    "verifiable-tasks",
+    "software-quality"
+  ],
+  "entities": [
+    "Peter Steinberger",
+    "Maximilian Schwarzmüller",
+    "Claude Code",
+    "Codex",
+    "Ralph Loop"
+  ],
   "see_also": [
     "loop-engineering-agent-infrastructure.md",
     "ai-programming-boredom-passive-reviewer.md"
@@ -16,7 +33,7 @@
   "chunks": [
     {
       "section": "",
-      "content": "The \"loop engineering\" framing from Peter Steinberger is just the latest relabeling of an old idea. We already had context engineering. Before that, prompt engineering. Before that, the Ralph Loop. Agents are decent at verifiable tasks, but \"getting something done\" is not the same as \"building good software\" — and the engineering community is right to be tired of the new-term-per-quarter churn.\n\n> Source: youtube.com/watch?v=J2ZE6XGCYb0 (Maximilian Schwarzmüller, 2026-06-09)\n"
+      "content": "\nThe \"loop engineering\" framing from Peter Steinberger is just the latest relabeling of an old idea. We already had context engineering. Before that, prompt engineering. Before that, the Ralph Loop. Agents are decent at verifiable tasks, but \"getting something done\" is not the same as \"building good software\" — and the engineering community is right to be tired of the new-term-per-quarter churn.\n\n> Source: youtube.com/watch?v=J2ZE6XGCYb0 (Maximilian Schwarzmüller, 2026-06-09)\n"
     },
     {
       "section": "The new hype term",

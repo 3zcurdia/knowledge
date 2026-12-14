@@ -21,12 +21,16 @@
   "processed_at": "2026-11-23",
   "chunks": [
     {
+      "section": "",
+      "content": "\nBase record defines a predicate contract; each subclass stores its own parameters and implements the match. Worth keeping as a minimal extensible rule-engine without conditionals.\n\n**Project**: internal-app · **Stack**: ruby/rails · **Where**: `app/models/recall_rule.rb`, `app/models/recall_rules/match_serial.rb`, `app/models/recall_rules/range_serial.rb`\n"
+    },
+    {
       "section": "Code",
-      "content": "## Code\n```ruby\n# frozen_string_literal: true\n\nclass RecallRule < ApplicationRecord\n  belongs_to :recall\n\n  validates :parameters, presence: true\n\n  def conditions_meet?(_property_item)\n    raise NotImplementedError, \"You must implement #{self.class}##{__method__}\"\n  end\nend\n```\n\n```ruby\n# frozen_string_literal: true\n\nmodule RecallRules\n  class MatchSerial < RecallRule\n    store_accessor :parameters, [:serial]\n    validates :serial, presence: true\n\n    normalizes :serial, with: ->(serial) { serial.upcase.strip }\n\n    def conditions_meet?(property_item)\n      property_item.serial == serial\n    end\n  end\nend\n```\n\n```ruby\n# frozen_string_literal: true\n\nmodule RecallRules\n  class RangeSerial < RecallRule\n    store_accessor :parameters, %i[from_serial to_serial]\n    validates :from_serial, :to_serial, presence: true\n\n    normalizes :from_serial, with: ->(serial) { serial.upcase.strip }\n    normalizes :to_serial, with: ->(serial) { serial.upcase.strip }\n\n    def conditions_meet?(property_item)\n      range.cover?(property_item.serial)\n    end\n\n    private\n\n    def range\n      @range ||= from_serial..to_serial\n    end\n  end\nend\n```"
+      "content": "## Code\n```ruby\n# frozen_string_literal: true\n\nclass RecallRule < ApplicationRecord\n  belongs_to :recall\n\n  validates :parameters, presence: true\n\n  def conditions_meet?(_property_item)\n    raise NotImplementedError, \"You must implement #{self.class}##{__method__}\"\n  end\nend\n```\n\n```ruby\n# frozen_string_literal: true\n\nmodule RecallRules\n  class MatchSerial < RecallRule\n    store_accessor :parameters, [:serial]\n    validates :serial, presence: true\n\n    normalizes :serial, with: ->(serial) { serial.upcase.strip }\n\n    def conditions_meet?(property_item)\n      property_item.serial == serial\n    end\n  end\nend\n```\n\n```ruby\n# frozen_string_literal: true\n\nmodule RecallRules\n  class RangeSerial < RecallRule\n    store_accessor :parameters, %i[from_serial to_serial]\n    validates :from_serial, :to_serial, presence: true\n\n    normalizes :from_serial, with: ->(serial) { serial.upcase.strip }\n    normalizes :to_serial, with: ->(serial) { serial.upcase.strip }\n\n    def conditions_meet?(property_item)\n      range.cover?(property_item.serial)\n    end\n\n    private\n\n    def range\n      @range ||= from_serial..to_serial\n    end\n  end\nend\n```\n"
     },
     {
       "section": "Why it matters",
-      "content": "## Why it matters\n- STI plus `store_accessor` gives schemaless per-rule params with validations and `normalizes` normalization in one place.\n- Callers iterate rules and call one predicate — adding a match type means adding a subclass, never editing a case statement.\n- Range built once and memoized shows the performance habit for hot predicates."
+      "content": "## Why it matters\n- STI plus `store_accessor` gives schemaless per-rule params with validations and `normalizes` normalization in one place.\n- Callers iterate rules and call one predicate — adding a match type means adding a subclass, never editing a case statement.\n- Range built once and memoized shows the performance habit for hot predicates.\n"
     }
   ],
   "abstract": null,

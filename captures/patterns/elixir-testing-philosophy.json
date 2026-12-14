@@ -5,9 +5,26 @@
   "category": "captures/patterns",
   "type": "patterns",
   "summary": "Elixir testing philosophy emphasizes using IEx for tight prototyping feedback while relying on ExUnit tests as executable documentation for long-term maintainability. The core principle is to test contracts at module boundaries rather than implementation details. Trivial tests of pure functions like ttl/1 have negative ROI; private functions that feel complex enough to test are a design smell; integration tests at module boundaries matter most because they implicitly validate the building blocks. Coverage is a vanity metric, not the goal; what matters is testing where regressions are most likely and costly. Tests age and rot, so prune them diligently. Difficulty writing a test signals the software design needs refactoring. Libraries have a public API and an internal API; tests should guard the public contract.",
-  "keywords": ["elixir", "testing", "exunit", "iex", "philosophy", "integration-tests", "coverage", "design-feedback"],
-  "entities": ["Elixir", "IEx", "ExUnit"],
-  "see_also": [],
+  "keywords": [
+    "elixir",
+    "testing",
+    "exunit",
+    "iex",
+    "philosophy",
+    "integration-tests",
+    "coverage",
+    "design-feedback"
+  ],
+  "entities": [
+    "Elixir",
+    "IEx",
+    "ExUnit"
+  ],
+  "see_also": [
+    "../observations/joy-of-functional-languages.md",
+    "../observations/invision-elixir-adoption.md",
+    "simplified-ddd-elixir-ecto.md"
+  ],
   "source": "inbox/articles/Things I've realized about testing Elixir code.md",
   "processed_at": "2026-07-02",
   "chunks": [

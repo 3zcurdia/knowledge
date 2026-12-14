@@ -21,12 +21,16 @@
   "processed_at": "2026-11-23",
   "chunks": [
     {
+      "section": "",
+      "content": "\nWraps raw webhook payloads so malformed JSON never raises, normalizing the event type to a dispatchable symbol. Worth keeping as a crash-proof ingress seam.\n\n**Project**: internal-app · **Stack**: ruby/rails · **Where**: `app/services/stripe_payments/webhook_event.rb`\n"
+    },
+    {
       "section": "Code",
-      "content": "## Code\n```ruby\n# frozen_string_literal: true\n\nmodule StripePayments\n  class WebhookEvent\n    def initialize(payload)\n      @payload = payload\n    end\n\n    def type\n      @type ||= event.type.to_s.parameterize.underscore.to_sym if event.respond_to?(:type)\n    end\n\n    def id\n      @id ||= object.try(:id)\n    end\n\n    def customer_id\n      @customer_id ||= object.try(:customer)\n    end\n\n    protected\n\n    def event\n      @event ||= build_event\n    end\n\n    def object\n      @object ||= event.try(:data).try(:object)\n    end\n\n    def build_event\n      Stripe::Event.construct_from(safe_parse(@payload))\n    end\n\n    private\n\n    def safe_parse(payload)\n      return payload if payload.is_a?(Hash)\n\n      JSON.parse(payload)\n    rescue JSON::ParserError\n      Stripe::Event.construct_from({})\n    end\n  end\nend\n```"
+      "content": "## Code\n```ruby\n# frozen_string_literal: true\n\nmodule StripePayments\n  class WebhookEvent\n    def initialize(payload)\n      @payload = payload\n    end\n\n    def type\n      @type ||= event.type.to_s.parameterize.underscore.to_sym if event.respond_to?(:type)\n    end\n\n    def id\n      @id ||= object.try(:id)\n    end\n\n    def customer_id\n      @customer_id ||= object.try(:customer)\n    end\n\n    protected\n\n    def event\n      @event ||= build_event\n    end\n\n    def object\n      @object ||= event.try(:data).try(:object)\n    end\n\n    def build_event\n      Stripe::Event.construct_from(safe_parse(@payload))\n    end\n\n    private\n\n    def safe_parse(payload)\n      return payload if payload.is_a?(Hash)\n\n      JSON.parse(payload)\n    rescue JSON::ParserError\n      Stripe::Event.construct_from({})\n    end\n  end\nend\n```\n"
     },
     {
       "section": "Why it matters",
-      "content": "## Why it matters\n- `construct_from` plus `safe_parse` accepts Hash or JSON string and degrades to an empty event instead of raising — webhooks stay 200-OK on garbage input.\n- `parameterize.underscore.to_sym` turns dotted vendor types into stable Ruby dispatch keys for handler lookup.\n- `try` chains on `data.object` isolate callers from missing-shape payloads."
+      "content": "## Why it matters\n- `construct_from` plus `safe_parse` accepts Hash or JSON string and degrades to an empty event instead of raising — webhooks stay 200-OK on garbage input.\n- `parameterize.underscore.to_sym` turns dotted vendor types into stable Ruby dispatch keys for handler lookup.\n- `try` chains on `data.object` isolate callers from missing-shape payloads.\n"
     }
   ],
   "abstract": null,

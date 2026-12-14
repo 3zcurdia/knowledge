@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""Deterministic lint for the markdown knowledge base.
+
+Checks the mechanical invariants the LLM skills rely on but cannot be
+trusted to keep by eye:
+
+  errors    broken relative .md links, missing md/json pairs, invalid JSON,
+            id/path/title/category/type mismatches against the .md file,
+            source/processed_at footer mismatches, INDEX.md drift
+            (missing, extra, unsorted, or wrong-title lines), malformed
+            log.md entries
+  warnings  orphan pages (no inbound .md link), see_also or chunk drift
+            between .md and .json, duplicate titles, sources that exist
+            neither at their original path nor under raw/processed/
+            (legacy sources deleted before the archiving policy)
+
+Usage: scripts/lint [--max N] [--warn-only]
+  --max N       show at most N findings per severity (0 = unlimited)
+  --warn-only   always exit 0 (report still shows errors)
+
+Exit status is 1 when errors are found (unless --warn-only).
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+WIKI_DIRS = ("captures", "decisions", "notes", "projects")
+LOG_TYPES = "ingest|consolidate|query|lint|connection"
+
+errors = []
+warnings = []
+
+
+def rel(path):
+    return path.relative_to(ROOT).as_posix()
+
+
+def title_of(text):
+    m = re.search(r"^#\s+(.+?)\s*$", text, re.MULTILINE)
+    return m.group(1) if m else None
+
+
+def md_link_targets(text):
+    """Relative .md link targets (raw strings) in a markdown body."""
+    out = []
+    for raw in re.findall(r"\]\(([^)\s]+)", text):
+        target = raw.split("#", 1)[0].split("?", 1)[0]
+        if not target.endswith(".md"):
+            continue
+        if target.startswith(("http://", "https://", "mailto:", "//", "/")):
+            continue
+        out.append(target)
+    return out
+
+
+def resolve(base_dir, target):
+    """Resolve a link target against a directory, returned repo-relative."""
+    p = Path(target)
+    if p.suffix != ".md":
+        p = p.with_suffix(".md")
+    resolved = (base_dir / p).resolve()
+    try:
+        return resolved.relative_to(ROOT).as_posix()
+    except ValueError:
+        return resolved.as_posix()
+
+
+def expected_type(rel_path):
+    parts = rel_path.split("/")
+    if parts[0] == "captures" and len(parts) > 1:
+        return parts[1]
+    if parts[0] == "notes" and len(parts) > 1 and parts[1] == "recipes":
+        return "recipes"
+    return parts[0]
+
+
+def norm_see_also(entries, md_path, from_json=False):
+    """Normalize See-also entries to repo-relative .md paths.
+
+    Markdown links are relative to the .md file. JSON see_also entries are
+    usually the same, but a few are repo-root-relative without the .md
+    suffix, so for JSON prefer the interpretation that resolves to a file.
+    """
+    out = set()
+    for entry in entries:
+        e = entry.split("#", 1)[0].strip()
+        if not e or e.startswith(("http://", "https://", "mailto:", "//")):
+            continue
+        base = md_path.parent
+        if from_json:
+            cand_root = ROOT / e
+            cand_md = ROOT / (e if e.endswith(".md") else e + ".md")
+            if cand_root.exists() or cand_md.exists():
+                base = ROOT
+        out.add(resolve(base, e))
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--max", type=int, default=20,
+                        help="max findings shown per severity (0 = all)")
+    parser.add_argument("--warn-only", action="store_true",
+                        help="always exit 0")
+    args = parser.parse_args()
+
+    md_files = sorted(
+        p for d in WIKI_DIRS if (ROOT / d).is_dir()
+        for p in (ROOT / d).rglob("*.md") if p.name != "INDEX.md"
+    )
+    texts = {rel(p): p.read_text(encoding="utf-8", errors="ignore") for p in md_files}
+    titles = {r: title_of(t) for r, t in texts.items()}
+    md_rels = set(texts)
+
+    json_rels = set()
+    for d in WIKI_DIRS:
+        if (ROOT / d).is_dir():
+            for p in (ROOT / d).rglob("*.json"):
+                json_rels.add(rel(p)[:-len(".json")] + ".md")
+    for r in sorted(md_rels - json_rels):
+        errors.append(f"{r}: missing JSON companion ({r[:-3]}.json)")
+    for r in sorted(json_rels - md_rels):
+        errors.append(f"{r[:-3]}.json: missing markdown companion")
+
+    # --- broken links & inbound map (non-INDEX bodies only) ---
+    inbound = set()
+    for p in md_files:
+        r = rel(p)
+        for target in md_link_targets(texts[r]):
+            resolved = resolve(p.parent, target)
+            inbound.add(resolved)
+            if not (ROOT / resolved).exists():
+                errors.append(f"{r}: broken link -> {target}")
+
+    for r in sorted(md_rels - inbound):
+        warnings.append(f"{r}: orphan page (no inbound link)")
+
+    by_title = {}
+    for r, t in sorted(titles.items()):
+        if t:
+            by_title.setdefault(t, []).append(r)
+    for t, rs in sorted(by_title.items()):
+        if len(rs) > 1:
+            warnings.append(f"duplicate title {t!r}: {', '.join(rs)}")
+
+    # --- captures/*/INDEX.md drift ---
+    cap_dir = ROOT / "captures"
+    if cap_dir.is_dir():
+        for sub in sorted(cap_dir.iterdir()):
+            if not sub.is_dir():
+                continue
+            actual = sorted(p.name for p in sub.glob("*.md")
+                            if p.name != "INDEX.md")
+            index = sub / "INDEX.md"
+            if not actual:
+                continue
+            if not index.exists():
+                errors.append(f"{rel(index)}: missing (has {len(actual)} files)")
+                continue
+            listed = []
+            for line in index.read_text(encoding="utf-8", errors="ignore").splitlines():
+                m = re.match(r"- \[([^\]]+)\]\(([^)]+)\)", line)
+                if m:
+                    listed.append((m.group(1), m.group(2)))
+            targets = [t for _, t in listed]
+            for name in sorted(set(actual) - set(targets)):
+                errors.append(f"{rel(index)}: missing line for {name}")
+            for name in sorted(set(targets) - set(actual)):
+                errors.append(f"{rel(index)}: stale line for {name}")
+            if targets != sorted(targets):
+                errors.append(f"{rel(index)}: lines not sorted by filename")
+            if len(targets) != len(set(targets)):
+                errors.append(f"{rel(index)}: duplicate lines")
+            for title, target in listed:
+                f = sub / target
+                if f.exists() and titles.get(rel(f)) not in (None, title):
+                    errors.append(
+                        f"{rel(index)}: title mismatch for {target} "
+                        f"(index: {title!r}, file: {titles[rel(f)]!r})")
+
+    # --- md <-> json pair checks ---
+    # Merged files append "· merged <paths> · <date>" after the processed
+    # date on the same footer line, so do not anchor at end of line.
+    footer_re = re.compile(r"^> Source: (.+?) · processed (\d{4}-\d{2}-\d{2})(?:\s|$)",
+                           re.MULTILINE)
+    for p in md_files:
+        r = rel(p)
+        jpath = p.with_suffix(".json")
+        if not jpath.exists():
+            continue
+        try:
+            data = json.loads(jpath.read_text(encoding="utf-8"))
+        except Exception as exc:  # invalid JSON: report and move on
+            errors.append(f"{rel(jpath)}: invalid JSON ({exc})")
+            continue
+        text = texts[r]
+
+        def check(field, expected):
+            got = data.get(field)
+            if got != expected:
+                errors.append(f"{r}: {field} mismatch (json: {got!r}, "
+                              f"expected: {expected!r})")
+
+        check("id", r[:-len(".md")])
+        check("path", r)
+        if titles[r] is not None:
+            check("title", titles[r])
+        check("category", p.parent.relative_to(ROOT).as_posix())
+        check("type", expected_type(r))
+        for field in ("summary", "keywords", "entities", "see_also",
+                      "source", "processed_at", "chunks"):
+            if field not in data:
+                errors.append(f"{r}: JSON missing field {field!r}")
+
+        m = footer_re.search(text)
+        if m:
+            if data.get("source") != m.group(1):
+                errors.append(f"{r}: source mismatch (json: {data.get('source')!r}, "
+                              f"footer: {m.group(1)!r})")
+            if data.get("processed_at") != m.group(2):
+                errors.append(f"{r}: processed_at mismatch "
+                              f"(json: {data.get('processed_at')!r}, footer: {m.group(2)!r})")
+        else:
+            warnings.append(f"{r}: no '> Source:' provenance footer")
+
+        # see_also: markdown section vs JSON field
+        sec = re.search(r"^## See also\s*\n(.*?)(?=^> |\Z)", text,
+                        re.MULTILINE | re.DOTALL)
+        md_see = norm_see_also(md_link_targets(sec.group(1)), p) if sec else set()
+        json_see = norm_see_also(data.get("see_also") or [], p, from_json=True)
+        if md_see != json_see:
+            bits = []
+            if md_see - json_see:
+                bits.append("only in md: " + ", ".join(sorted(md_see - json_see)))
+            if json_see - md_see:
+                bits.append("only in json: " + ", ".join(sorted(json_see - md_see)))
+            warnings.append(f"{r}: see_also drift ({'; '.join(bits)})")
+
+        # chunks must be verbatim substrings of the body
+        chunks = data.get("chunks")
+        if isinstance(chunks, list):
+            for c in chunks:
+                content = (c or {}).get("content", "") if isinstance(c, dict) else ""
+                if content.strip() and content.strip() not in text:
+                    warnings.append(
+                        f"{r}: chunk not verbatim in body "
+                        f"(section: {(c or {}).get('section')!r})")
+                    break
+            # chunk sections must mirror the body's H2 headings (plus a
+            # leading "" intro chunk when prose precedes the first H2)
+            heads = [h.strip() for h in
+                     re.findall(r"^## (.+?)\s*$", text, re.MULTILINE)
+                     if h.strip() != "See also"]
+            after_title = text[text.find("\n") + 1:] if "\n" in text else ""
+            cut = len(after_title)
+            for marker in ("\n## See also", "\n> Source:"):
+                i = after_title.find(marker)
+                if i != -1:
+                    cut = min(cut, i)
+            pre = after_title[:cut]
+            first_h2 = re.search(r"^## ", pre, re.MULTILINE)
+            intro = pre[:first_h2.start()] if first_h2 else pre
+            expected_secs = ([""] if intro.strip() else []) + heads
+            got_secs = [(c or {}).get("section", "") if isinstance(c, dict) else ""
+                        for c in chunks]
+            if got_secs != expected_secs:
+                warnings.append(
+                    f"{r}: chunk sections drift (json: {got_secs}, md: {expected_secs})")
+
+        # source exists at original path or in the archive
+        src = data.get("source") or ""
+        if src and not _source_exists(src):
+            warnings.append(f"{r}: source not found anywhere: {src}")
+
+    # --- log.md format ---
+    log = ROOT / "log.md"
+    if not log.exists():
+        errors.append("log.md: missing")
+    else:
+        entry_re = re.compile(
+            rf"^## \[\d{{4}}-\d{{2}}-\d{{2}}\] (?:{LOG_TYPES}) \| .+")
+        in_fence = False
+        for line in log.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.lstrip().startswith("```"):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            if line.startswith("## [") and not entry_re.match(line):
+                warnings.append(f"log.md: malformed entry: {line!r}")
+
+    def show(title, items):
+        print(f"{title} ({len(items)}):")
+        shown = items if args.max == 0 else items[:args.max]
+        for it in shown:
+            print(f"  - {it}")
+        if args.max and len(items) > args.max:
+            print(f"  ... and {len(items) - args.max} more (use --max 0 for all)")
+
+    n_json = len(json_rels & md_rels)
+    print(f"KB lint: {len(md_files)} wiki files, {n_json} paired JSON companions")
+    if errors:
+        show("ERRORS", errors)
+    if warnings:
+        show("WARNINGS", warnings)
+    status = "FAIL" if errors and not args.warn_only else "PASS"
+    print(f"Result: {status} ({len(errors)} errors, {len(warnings)} warnings)")
+    return 1 if errors and not args.warn_only else 0
+
+
+def _source_exists(src):
+    if (ROOT / src).exists():
+        return True
+    if list((ROOT / "raw" / "processed").glob(f"*/{src}")):
+        return True
+    if src.startswith("synthesized from "):
+        paths = [s.strip() for s in src[len("synthesized from "):].split(",")]
+        return all((ROOT / p).exists() for p in paths if p)
+    return False
+
+
+if __name__ == "__main__":
+    sys.exit(main())

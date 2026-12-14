@@ -9,6 +9,7 @@
 - [BEAM File Descriptor Limits: ulimit, +Q, and Containers](beam-file-descriptor-limits.md) — Raise host ulimit, container ulimit, and BEAM plus Q together to 65536 so new connections are not refused.
 - [SWAR String Scanning on the BEAM with 56-bit Words](beam-swar-string-scanning.md) — Scan seven bytes at once using 56-bit integer arithmetic in guards to avoid per-byte terms and bignum allocation.
 - [BitNet 1-bit LLM Architecture and Quantization-Aware Training](bitnet-1bit-llm-architecture.md) — Replace linear layers with ternary BitLinear layers trained with quantization-aware training for faster lower-memory inference.
+- [Per-client embed snippet with loader and iframe checkout](client-embed-snippet-loader.md) — Inject a fingerprinted per-client bundle from a tiny loader, then open checkout in an iframe overlay.
 - [Communication Overhead Is the Real Bottleneck](communication-overhead-bottleneck.md) — Team productivity is limited by quadratically growing coordination cost, so smaller scope and clear ownership matter more than coding speed.
 - [Custom HTML Elements in LLM Chat Responses](custom-html-elements-llm-chat.md) — Teach LLMs custom HTML tags, render them through MDEx, and implement matching Web Components for rich chat UI.
 - [Distributed ML Inference on BEAM with Nx.Serving](distributed-ml-inference-beam-nx-serving.md) — Partition dependencies and supervision roles so web nodes call Nx.Serving transparently while models run on a separate ML node.
@@ -25,9 +26,8 @@
 - [Language Paradigm Patterns in Ray Tracing Implementations](language-paradigm-patterns-ray-tracing.md) — Contrast Ruby inheritance and mutation with Elixir protocols and immutability, plus BVH and tile parallelism for ray tracing speed.
 - [Linear Congruential Generators and Their Hidden Planes](linear-congruential-generators.md) — LCG recurrence modulo m; unavoidable parallel planes in 3D, RANDU's 15-plane flaw, modern packed planes.
 - [Distributed Systems Lessons from LiveView: State Ownership and Eventual Consistency](liveview-distributed-systems-lessons.md) — Validate business rules on the backend and distinguish empty from absent state with loading indicators for eventual consistency.
-- [Monte Carlo Method: Random Sampling for Complex Outcomes](monte-carlo-method-random-sampling.md) — Estimates intractable systems by averaging many random trials, from Ulam's solitaire insight to ENIAC neutron simulations.
 - [LLM Benchmark Prompts for Text Processing](llm-benchmark-prompts-text-processing.md) — Provide reusable prompts covering writing, summarization, extraction, classification, translation, JSON, OCR, analysis, and RAG.
-- [Per-client embed snippet with loader and iframe checkout](client-embed-snippet-loader.md) — Inject a fingerprinted per-client bundle from a tiny loader, then open checkout in an iframe overlay.
+- [Monte Carlo Method: Random Sampling for Complex Outcomes](monte-carlo-method-random-sampling.md) — Estimates intractable systems by averaging many random trials, from Ulam's solitaire insight to ENIAC neutron simulations.
 - [Agentic Workflows with Oban Pro: Cascades, Human-in-the-Loop, Grafting](oban-pro-agentic-workflows.md) — Build durable agentic workflows with Oban cascades, snoozed human checkpoints, and runtime-expanded grafted subworkflows.
 - [Parallel similarity fan-out with load_async](parallel-similarity-load-async.md) — Fan out per-candidate similarity queries concurrently with load_async then merge and rank in Ruby.
 - [Phoenix Monitoring with PromEx, Prometheus, and Grafana](phoenix-promex-grafana-monitoring.md) — Collect Phoenix, BEAM, Ecto, Oban, and LiveView metrics with PromEx plugins scraped by Prometheus and visualized in Grafana.

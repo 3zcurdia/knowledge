@@ -5,9 +5,29 @@
   "category": "captures/patterns",
   "type": "patterns",
   "summary": "When the BEAM's file descriptor budget runs out, new connections stop arriving while existing users, CPU, memory, and :observer all look normal. Ranch logs {:error, :emfile} and silently turns away new connections. Three limits form the effective ceiling and must move together: the host OS ulimit (limits.conf or systemd LimitNOFILE), the container ulimit (docker-compose or ECS task definition), and the BEAM +Q flag in vm.args. The effective limit is min(ulimit -n, +Q), so raising only one leaves the others as the ceiling. 65,536 is the standard production value. Verify with ulimit -n, /proc/sys/fs/file-max, /proc/<pid>/limits, and :erlang.system_info(:port_limit)/(:port_count). Containers do not inherit the host ulimit.",
-  "keywords": ["beam", "erlang", "file-descriptors", "ulimit", "vm-args", "docker", "ecs", "ranch", "emfile"],
-  "entities": ["BEAM", "Ranch", "Linux", "docker-compose", "ECS", "beam.smp"],
-  "see_also": [],
+  "keywords": [
+    "beam",
+    "erlang",
+    "file-descriptors",
+    "ulimit",
+    "vm-args",
+    "docker",
+    "ecs",
+    "ranch",
+    "emfile"
+  ],
+  "entities": [
+    "BEAM",
+    "Ranch",
+    "Linux",
+    "docker-compose",
+    "ECS",
+    "beam.smp"
+  ],
+  "see_also": [
+    "avoiding-double-mount-phoenix-liveview.md",
+    "distributed-ml-inference-beam-nx-serving.md"
+  ],
   "source": "inbox/articles/Beam in the Wild 3 Three Limits, One Fix. Why Raising ulimit Is Not Enough.md",
   "processed_at": "2026-07-02",
   "chunks": [

@@ -1,6 +1,8 @@
 # AGENTS.md
 
-This is a markdown-only knowledge base. All content files use `.md` extension.
+This is a markdown-only knowledge base. All wiki content files use `.md` extension
+(the one exception is the preserved-source archive under `raw/processed/`, which
+holds original PDFs, media, and code dumps exactly as received).
 
 ## Directory structure
 
@@ -22,6 +24,9 @@ This is a markdown-only knowledge base. All content files use `.md` extension.
   - `recipies/` — processed recipes (metadata, metric ingredients with original units, clear steps, notes & tips)
 - `projects/` — project-specific knowledge
   - `prompts/` — reusable prompt templates and examples
+- `raw/processed/<YYYY-MM-DD>/` — archived inbox sources, moved here by
+  `/process-inbox` after processing (path relative to `inbox/` preserved).
+  Local-only: gitignored, never committed, never deleted.
 
 ## Conventions
 
@@ -32,6 +37,20 @@ This is a markdown-only knowledge base. All content files use `.md` extension.
   `- [Title](file.md) — one sentence.` Read the index first for triage; open full
   files only as needed. Keep the index sorted by filename and update it on every
   `captures/` write, merge, or delete (see skill instructions).
+- Every wiki `.md` has a sibling `.json` companion of the same basename. Keep its
+  `id`/`path`/`title`/`category`/`see_also`/`chunks` in sync with the markdown —
+  the JSON is derived data, the markdown is canonical.
+- **Never delete an inbox source.** `/process-inbox` archives processed sources
+  under `raw/processed/<YYYY-MM-DD>/` (see the skill's source-archive rule);
+  sources whose topics were all skipped, or whose write failed, stay in `inbox/`.
+- `log.md` (repo root) is the append-only timeline: one entry per processed
+  source or change, headed `## [YYYY-MM-DD] <type> | <title>` where type is
+  `ingest | consolidate | query | lint | connection`. Skills append their own
+  entries (see skill instructions); never rewrite past entries.
+- Run `scripts/lint` after bulk writes or merges. It deterministically checks
+  broken links, orphan pages, `INDEX.md` drift, and md↔json desync. Fix errors;
+  triage warnings (orphans, legacy sources missing from the archive) via
+  `/consolidate` judgment, not by deleting files.
 
 ## Cross-references
 

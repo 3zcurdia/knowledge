@@ -25,12 +25,16 @@
   "processed_at": "2026-12-03",
   "chunks": [
     {
+      "section": "",
+      "content": "\nA von Neumann extractor converts a stream of biased but independent random bits into perfectly fair bits. Pair up the bits: if a pair is heads-tails, output 0; if tails-heads, output 1; if both match, discard the pair. Even with a heavily biased source, the two mixed outcomes are equally likely, so the surviving bits are unbiased — at the cost of a shorter output sequence (many pairs are discarded).\n\nNIST uses this technique to debias the raw, biased outputs of quantum photon detectors into an even mixture of zeros and ones. The extractor requires independence between bits; if the bias changes over time, the guarantee breaks.\n"
+    },
+    {
       "section": "Algorithm",
-      "content": "## Algorithm\n\n1. Read two bits from the source.\n2. If they differ, output 0 for 01 or 1 for 10.\n3. If they are equal (00 or 11), discard both and repeat."
+      "content": "## Algorithm\n\n1. Read two bits from the source.\n2. If they differ, output 0 for 01 or 1 for 10.\n3. If they are equal (00 or 11), discard both and repeat.\n"
     },
     {
       "section": "Trade-offs",
-      "content": "## Trade-offs\n\n- Output length is unpredictable and often much shorter than input.\n- Requires independent bits; not suitable for correlated sources.\n- Does not increase entropy beyond what the source already contains."
+      "content": "## Trade-offs\n\n- Output length is unpredictable and often much shorter than input.\n- Requires independent bits; not suitable for correlated sources.\n- Does not increase entropy beyond what the source already contains.\n"
     }
   ],
   "abstract": null,

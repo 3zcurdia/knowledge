@@ -5,9 +5,31 @@
   "category": "captures/concepts",
   "type": "concepts",
   "summary": "Apple silicon refers to Apple's custom-designed ARM-based system-on-chip (SoC) and system-in-package (SiP) processors used across Mac, iPhone, iPad, Apple Watch, AirPods, HomePod, and Vision Pro. The first chip was the A4 in 2010; the Mac transition began at WWDC 2020 with M1 and completed in June 2023. Apple controls hardware-software integration and outsources fabrication to TSMC and Samsung.",
-  "keywords": ["apple-silicon", "soc", "sip", "arm", "tsmc", "m1", "a4", "fabless"],
-  "entities": ["Apple Inc.", "Johny Srouji", "TSMC", "Samsung", "Apple M1", "Apple A4", "WWDC 2020"],
-  "see_also": [],
+  "keywords": [
+    "apple-silicon",
+    "soc",
+    "sip",
+    "arm",
+    "tsmc",
+    "m1",
+    "a4",
+    "fabless"
+  ],
+  "entities": [
+    "Apple Inc.",
+    "Johny Srouji",
+    "TSMC",
+    "Samsung",
+    "Apple M1",
+    "Apple A4",
+    "WWDC 2020"
+  ],
+  "see_also": [
+    "apple-a-series-socs.md",
+    "apple-m-series-socs.md",
+    "../numbers/apple-a-series-specs.md",
+    "../numbers/apple-m-series-specs.md"
+  ],
   "source": "inbox/articles/Apple_silicon.md",
   "processed_at": "2026-07-03",
   "chunks": [

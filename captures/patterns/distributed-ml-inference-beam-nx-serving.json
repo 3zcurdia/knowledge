@@ -5,9 +5,33 @@
   "category": "captures/patterns",
   "type": "patterns",
   "summary": "A pattern for offloading ML inference to a remote BEAM node while keeping caller code unchanged, using one umbrella codebase, two releases, and three node roles (:web, :ml, :all). Three building blocks: dependency partitioning with runtime: false so architecture-specific NIFs (libexla, libex_tokenizers) stay out of the web release; a role-based supervision tree keyed off FINANCE_ROLE env var that starts only the relevant children (Repo, PubSub, Jido on web; Nx.Serving/Bumblebee on ml); and distributed Nx.Serving location transparency, where batched_run/2 resolves a cluster-wide process group name to a local or remote member. Failure when the ML node is unreachable exits :noproc, caught and returned as {:error, :classifier_unavailable}. Cluster via libcluster static EPMD, shared RELEASE_COOKIE. No API, serialization, service mesh, or second repo required.",
-  "keywords": ["beam", "nx", "serving", "distributed", "elixir", "bumblebee", "exla", "libcluster", "ml-inference"],
-  "entities": ["BEAM", "Nx.Serving", "EXLA", "Bumblebee", "libcluster", "Jido", "Ranch", "Postgres", "Phoenix"],
-  "see_also": [],
+  "keywords": [
+    "beam",
+    "nx",
+    "serving",
+    "distributed",
+    "elixir",
+    "bumblebee",
+    "exla",
+    "libcluster",
+    "ml-inference"
+  ],
+  "entities": [
+    "BEAM",
+    "Nx.Serving",
+    "EXLA",
+    "Bumblebee",
+    "libcluster",
+    "Jido",
+    "Ranch",
+    "Postgres",
+    "Phoenix"
+  ],
+  "see_also": [
+    "oban-pro-agentic-workflows.md",
+    "reqllm-llm-plugins-elixir.md",
+    "../observations/agentic-systems-database-state.md"
+  ],
   "source": "inbox/articles/Splitting an ML model and a web app across two BEAM nodes — the technical blueprint.md",
   "processed_at": "2026-07-02",
   "chunks": [

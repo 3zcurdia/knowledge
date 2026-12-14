@@ -5,9 +5,28 @@
   "category": "captures/patterns",
   "type": "patterns",
   "summary": "A practical workflow running two coding agents in parallel—one for specifications, one for implementation—built on the premise that human attention, not agent count, is the bottleneck. The spec track requires continuous human attention: brainstorm, iterate questions and answers, produce a functional PRD plus a technical design and broken-down engineering tasks. The implementation track runs with low human attention: hand over the spec and plan, let the agent implement autonomously, then review. Only two agents because specs need continuous attention, specs bottleneck implementation, verification needs a human touch, and UX is not delegable. Grounded in theory of constraints, Kanban, and dual-track development. Tools: Tidewave and Superpowers.",
-  "keywords": ["coding-agents", "workflow", "specification", "implementation", "parallel", "kanban", "theory-of-constraints", "dual-track"],
-  "entities": ["Tidewave", "Superpowers", "Marty Cagan", "Phoenix", "Rails"],
-  "see_also": [],
+  "keywords": [
+    "coding-agents",
+    "workflow",
+    "specification",
+    "implementation",
+    "parallel",
+    "kanban",
+    "theory-of-constraints",
+    "dual-track"
+  ],
+  "entities": [
+    "Tidewave",
+    "Superpowers",
+    "Marty Cagan",
+    "Phoenix",
+    "Rails"
+  ],
+  "see_also": [
+    "../observations/loop-engineering-agent-infrastructure.md",
+    "../observations/loop-engineering-hype-skepticism.md",
+    "../observations/ai-programming-boredom-passive-reviewer.md"
+  ],
   "source": "inbox/articles/You don't need ten agents. You need two tracks..md",
   "processed_at": "2026-07-02",
   "chunks": [

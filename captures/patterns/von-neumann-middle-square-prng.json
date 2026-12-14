@@ -26,12 +26,16 @@
   "processed_at": "2026-12-03",
   "chunks": [
     {
+      "section": "",
+      "content": "\nThe middle-square method generates pseudo-random numbers by squaring the current value and extracting the middle digits. John von Neumann invented it in 1947 for ENIAC's neutron simulations because the machine could neither roll dice nor store enough random digits. Starting with a seed (e.g., 2,137), square it (4,566,769), take the middle four digits (5,667), repeat. Edge digits are discarded because they are predictable (the last two digits depend only on the seed's tail).\n\nDespite looking patternless, middle-square sequences are short-lived: starting from 2,137, after 43 steps the sequence enters a 4-cycle (4100 → 8100 → 6100 → 2100 → 4100). Nearly two-thirds of four-digit seeds fall into this loop; about one in five collapse to zero (then stay zero). Every four-digit seed eventually lands in one of only eight traps. The ENIAC team used eight-digit seeds (longer cycles) and restarted from the original seed after 2,000 numbers, statistically testing the first 2,000 by hand.\n"
+    },
+    {
       "section": "How it works",
-      "content": "## How it works\n\n1. Pick a seed with an even digit count (4 or 8 digits).\n2. Square it.\n3. Pad with leading zeros to double the digit count.\n4. Take the middle digits as the next number.\n5. Repeat."
+      "content": "## How it works\n\n1. Pick a seed with an even digit count (4 or 8 digits).\n2. Square it.\n3. Pad with leading zeros to double the digit count.\n4. Take the middle digits as the next number.\n5. Repeat.\n"
     },
     {
       "section": "Limitations",
-      "content": "## Limitations\n\n- Deterministic: same seed produces the same sequence.\n- Short cycles and traps (loops, zero collapse).\n- Hidden patterns may remain even in long-looking sequences.\n- Predictable if the seed is known."
+      "content": "## Limitations\n\n- Deterministic: same seed produces the same sequence.\n- Short cycles and traps (loops, zero collapse).\n- Hidden patterns may remain even in long-looking sequences.\n- Predictable if the seed is known.\n"
     }
   ],
   "abstract": null,

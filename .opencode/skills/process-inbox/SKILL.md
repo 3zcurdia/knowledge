@@ -5,7 +5,8 @@ description: |
   categorized knowledge base. Reads inbox/chats/, inbox/agents/, inbox/articles/,
   inbox/papers/, inbox/video/, and inbox/code/, extracts substantive topics, and rewrites each as
   a one-topic markdown file under the right category, paired with a sibling .json
-  structured-data file that a RAG indexer consumes. Removes the source. For papers,
+  structured-data file that a RAG indexer consumes. Archives each processed
+  source under raw/processed/<YYYY-MM-DD>/ — sources are never deleted. For papers,
   also extracts the abstract, conclusion, and all quantitative data/metrics. For
   recipes (from any source — video transcripts, articles, chats), rebuilds the dish
   into a clean recipe template — metadata, metric-first ingredients with the original
@@ -103,8 +104,8 @@ codebases here), automatically run:
 scripts/preprocess-pdfs
 ```
 
-This extracts text from every PDF into a sibling `.md` file and deletes the source PDF on
-success. After it finishes, continue to Step 1; the newly created `.md` files will be picked
+This extracts text from every PDF into a sibling `.md` file and archives the source PDF under
+`raw/processed/<YYYY-MM-DD>/` on success. After it finishes, continue to Step 1; the newly created `.md` files will be picked
 up automatically.
 
 ---
@@ -129,7 +130,8 @@ The script:
    these fail.
 2. **Per file** — demuxes the source to 16 kHz mono PCM WAV via `ffmpeg`, transcribes
    to plain text via `whisper-cli -l auto -nt -np`, wraps the result in markdown with
-   a `# Title` heading and provenance footer, and deletes the source media on success.
+   a `# Title` heading and provenance footer, and archives the source media under
+   `raw/processed/<YYYY-MM-DD>/` on success.
 3. **Leaves failures in place** — files that fail to transcribe (corrupt, no audio
    track, etc.) are kept and warned, so the user can re-run after fixing them.
 
@@ -261,7 +263,7 @@ Confirm with a single line: `wrote <md path> (+ json)`.
 
 Write ordering: write the `.md` first. If the `.json` write fails after the `.md`
 succeeded, leave the `.md` in place (it is still valid prose), warn the user that the
-companion is missing, and **do not delete the source** (so the run can be retried).
+companion is missing, and **do not archive the source yet** — leave it in `inbox/` so the run can be retried.
 
 Index maintenance (only when the destination is under `captures/*/`): after the
 `.md` + `.json` pair succeeds, update that directory's `INDEX.md` with one line
@@ -270,8 +272,8 @@ order (rewrite the line in place when a collision suffix produced `-2`, `-3`, �
 If the directory has no `INDEX.md`, create one with the same header shape. Mention
 the index update in the `wrote` confirmation (e.g. `wrote <md path> (+ json, index)`).
 
-After every topic from a source file has been handled (written or skipped), apply the
-source-deletion rule (see below).
+After every topic from a source file has been handled (written or skipped), archive or
+retain the source per the source-archive rule and append a `log.md` entry (see below).
 
 ---
 
@@ -580,8 +582,8 @@ Rules:
 
 Topics from code go through the same propose → confirm (Step 2b–2d) flow, with
 `Source: inbox/code/<project>/...` in the prompt block. After all topics for a project
-are handled, the project directory is deleted per the source-deletion rule
-(`rm -rf` — directories, not files).
+are handled, the project directory is archived per the source-archive rule
+(`mv` to `raw/processed/<YYYY-MM-DD>/code/<project>/`).
 
 ### 2.7d — Generalize code highlights (business-agnostic patterns)
 
@@ -647,8 +649,9 @@ Done. Inbox processed.
     notes/recipies/        : N
   JSON companions          : N   (paired with the files above)
   Topics skipped           : N
-  Sources deleted          : N
-  Sources kept (all-skipped): N
+  Sources archived         : N
+  Sources kept in inbox (all-skipped / write failed): N
+  log.md entries appended  : N
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
@@ -746,7 +749,8 @@ Provenance footer: append a single line at the end of every written file:
 > Source: <source path> · processed <YYYY-MM-DD>
 ```
 
-This survives the source-file deletion and keeps the note traceable.
+This survives the source being archived under `raw/processed/` and keeps the note
+traceable to the preserved original.
 
 ### Structured companion (JSON)
 
@@ -826,19 +830,49 @@ Notes:
 
 ---
 
-## Source-deletion rule
+## Source-archive rule (never delete)
 
-The inbox is a transient queue. After a source file has been fully processed (every topic
-either written or explicitly skipped), delete it with `rm`. After a code project in
-`inbox/code/<project>/` has been fully processed, delete the directory with `rm -rf`:
+The inbox is a transient queue, but its files are the immutable raw evidence behind
+the wiki. **Never delete an inbox source.** After a source has been fully processed
+(every topic either written or explicitly skipped), archive it by moving it under
+`raw/processed/<YYYY-MM-DD>/<path relative to inbox/>` — e.g.
+`inbox/articles/foo.md` → `raw/processed/2026-12-14/articles/foo.md`, and
+`inbox/code/<project>/` → `raw/processed/2026-12-14/code/<project>/`. Create parent
+directories with `mkdir -p`. On collision, suffix `-2`, `-3`, … (before the extension
+for files) — never overwrite an archived copy.
 
-- **Delete** if at least one topic from it was written (`rm` for files, `rm -rf` for `inbox/code/<project>/` dirs).
-- **Keep** if the user skipped every topic (they likely want to revisit). Print a note that
-  it was retained.
-- **Delete** skip-no-content files (empty / pure-noise) — they have no value to retain.
-  Delete skip-no-content code projects too (boilerplate-only repos with nothing remarkable).
+- **Archive** if at least one topic from it was written.
+- **Archive** skip-no-content files (empty / pure-noise) and skip-no-content code
+  projects (boilerplate-only repos with nothing remarkable) too — they were handled,
+  and archiving keeps the queue moving without destroying the original.
+- **Retain in `inbox/`** if the user skipped every topic (they likely want to
+  revisit), or if a `.json` write failed after the `.md` succeeded (retry). Print a
+  note that it was retained and why.
 
-List every deleted source in the final summary.
+`raw/processed/` is a local archive: it is gitignored (it holds large PDFs, media,
+and code dumps that must not be committed). The preserved original still lives on
+disk at the archived path, which `scripts/lint` resolves when checking each note's
+`source` field.
+
+List every archived and retained source in the final summary.
+
+---
+
+## Log
+
+After the archive/retain step for a source, append one entry to the repo-root
+`log.md` (append-only; never rewrite past entries — format defined in `AGENTS.md`):
+
+```markdown
+## [YYYY-MM-DD] ingest | <inbox source path>
+- Wrote: <destination .md path> (+ json)
+- Archived: raw/processed/<YYYY-MM-DD>/<path relative to inbox/>
+```
+
+One `Wrote:` bullet per written topic. If no topic was written, say so
+(`- Wrote: nothing (skip-no-content)`) and record `Retained: inbox/<path> (reason)`
+instead of the `Archived:` line when the source stays in the inbox. Code projects
+log one entry per project, with the project directory as the source path.
 
 ---
 
@@ -846,7 +880,7 @@ List every deleted source in the final summary.
 
 - **Non-markdown source** (`.txt`, extensionless): read it, still write the output as `.md`.
 - **Very large file**: segment topic-by-topic; do not truncate a topic's preserved code/values.
-- **Binary or unreadable file**: skip with a warning, do not delete.
+- **Binary or unreadable file**: skip with a warning, leave it in `inbox/` (do not archive).
 - **Filename collision**: suffix `-2`, `-3`, … never overwrite an existing file.
 - **Destination directory missing** (e.g. `projects/new-thing/`): `mkdir -p` it first.
 - **Empty inbox**: report and stop; do not error.
@@ -877,8 +911,8 @@ List every deleted source in the final summary.
 - **Code project is huge (monorepo, vendored deps):** rely on the explore subagent's map;
   sample entry points, `README` for layout only (never for product copy), and top-ranked
   files by centrality. Do not dump full files — trim to the highlight.
-- **Code project is boilerplate-only:** mark skip-no-content, delete per source-deletion rule.
-- **Binary or generated code in inbox/code/:** skip with a warning, do not delete the whole
+- **Code project is boilerplate-only:** mark skip-no-content, archive per source-archive rule.
+- **Binary or generated code in inbox/code/:** skip with a warning, do not fail the whole
   project for one bad file — only fail the topic, not the project.
 - **whisper-cli or ffmpeg install fails** (no sudo, unsupported distro, no network):
   the preprocessor aborts with install instructions. No source files are touched.
@@ -888,7 +922,10 @@ List every deleted source in the final summary.
 ## What this skill does NOT do
 
 - Does not modify or move files already sitting in the categorized directories — only
-  writes new files, updates the destination's `captures/*/INDEX.md` one-liner, and deletes inbox sources.
+  writes new files, updates the destination's `captures/*/INDEX.md` one-liner, appends
+  to `log.md`, and archives processed inbox sources under `raw/processed/<date>/`
+  (never deletes them; retains them in `inbox/` when every topic was skipped or a
+  write failed).
 - Does not push to git or commit; the user commits when they choose.
 - Does not translate English content; translates non-English content to English.
 - Does not invent recipe times, temperatures, yields, or quantities that the source does

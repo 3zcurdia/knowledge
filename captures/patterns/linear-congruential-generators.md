@@ -20,7 +20,5 @@ Every LCG has a structural weakness. Take every three consecutive outputs and pl
 ## See also
 
 - [von Neumann Middle-Square PRNG](von-neumann-middle-square-prng.md)
-- [Java LCG Internal-State Leakage](../observations/java-lcg-internal-state-leakage.md)
-- [Minecraft Resource Prediction via LCG Seeds](../observations/minecraft-resource-prediction-via-lcg-seeds.md)
 
 > Source: inbox/video/Randomness is a lie. Let me explain [uXuQF_PPg5U].md · processed 2026-12-03

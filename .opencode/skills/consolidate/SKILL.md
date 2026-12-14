@@ -138,6 +138,8 @@ When adding cross-references:
 - Use relative paths: `[<title>](<relative-path>)`
 - Do not create duplicate links if they already exist
 - No `INDEX.md` change needed — summaries are unchanged by link-only edits
+- Keep the sibling `.json` companions in sync: add the same relative path to
+  each file's `see_also` array. (`scripts/lint` flags any md/json drift.)
 
 ---
 
@@ -158,6 +160,22 @@ Done. KB consolidation complete.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
+## Log
+
+Append one entry to the repo-root `log.md` per action actually performed
+(merge or cross-reference added; nothing if every finding was kept as-is).
+Append-only — never rewrite past entries:
+
+```markdown
+## [YYYY-MM-DD] consolidate | Merged <deleted path> into <surviving path>
+## [YYYY-MM-DD] consolidate | Linked <path A> and <path B>
+```
+
+Before printing the summary, run `scripts/lint` once. Fix any **errors** it
+reports that this run introduced (e.g. JSON `see_also`/title drift after a
+merge — rebuild the surviving file's `chunks` from its body sections), and
+mention the remaining warning count in the summary.
+
 ---
 
 ## Edge cases
@@ -175,7 +193,7 @@ Done. KB consolidation complete.
 - Does not modify files in `inbox/` — only categorized directories plus their `captures/*/INDEX.md` index lines
 - Does not push to git or commit; the user commits when they choose
 - Does not auto-merge without confirmation — every action is shown first
-- Does not touch `.keep` files, dotfiles, or `*.json` companions (the `.json` stays paired with its `.md`; only `INDEX.md` is maintained alongside merges/deletes)
+- Does not touch `.keep` files or dotfiles, and does not edit `*.json` content beyond keeping `see_also` in sync when adding cross-references (the `.json` stays paired with its `.md`; only `INDEX.md` is maintained alongside merges/deletes)
 - Does not re-categorize files (use `/process-inbox` for that)
 
 ---

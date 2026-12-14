@@ -1,1 +1,5 @@
 .DS_Store
+
+# Local archive of processed inbox sources (PDFs, media, code dumps).
+# Preserved on disk indefinitely, but never committed.
+/raw/

@@ -5,10 +5,37 @@
   "category": "captures/patterns",
   "type": "patterns",
   "summary": "Pattern for upscaling and restoring movies (e.g., DVD to 1080p) on local hardware, anchored on the insight that upscaling is not restoration: denoise before upscaling, then optionally reintroduce grain to avoid the plastic AI look. Targets an RTX 5060 Ti 16GB + 32GB RAM + 2TB SSD rig where VRAM is the bottleneck. Pipeline stages (decode with ffmpeg, pre-process denoise via hqdn3d/SCUNet/Neat Video, upscale with Real-ESRGAN/ESRGAN/RIFE+ESRGAN, optional GFPGAN/CodeFormer face restoration, reassemble with libx264 CRF 18 and remux audio) with FPS and total-time estimates from 2 hours to 4 days for a 2-hour film.",
-  "keywords": ["ai upscaling", "video restoration", "ffmpeg", "real-esrgan", "gfpgan", "dvd", "movies", "rtx", "denoise"],
-  "entities": ["Real-ESRGAN", "ESRGAN", "RIFE", "GFPGAN", "CodeFormer", "FFmpeg", "VapourSynth", "Video2X", "Hybrid", "SCUNet", "Neat Video", "hqdn3d", "RTX 5060 Ti", "libx264", "ncnn Vulkan"],
+  "keywords": [
+    "ai upscaling",
+    "video restoration",
+    "ffmpeg",
+    "real-esrgan",
+    "gfpgan",
+    "dvd",
+    "movies",
+    "rtx",
+    "denoise"
+  ],
+  "entities": [
+    "Real-ESRGAN",
+    "ESRGAN",
+    "RIFE",
+    "GFPGAN",
+    "CodeFormer",
+    "FFmpeg",
+    "VapourSynth",
+    "Video2X",
+    "Hybrid",
+    "SCUNet",
+    "Neat Video",
+    "hqdn3d",
+    "RTX 5060 Ti",
+    "libx264",
+    "ncnn Vulkan"
+  ],
   "see_also": [
-    "../../notes/qwen-3-6-model-hardware-fit-guide.md"
+    "../../notes/qwen-3-6-model-hardware-fit-guide.md",
+    "../../projects/omarchy-pc/hardware-parts.md"
   ],
   "source": "inbox/chats/ai-upscale-movie.md",
   "processed_at": "2026-07-02",

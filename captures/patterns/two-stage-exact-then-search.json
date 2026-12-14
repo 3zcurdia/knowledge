@@ -21,12 +21,16 @@
   "processed_at": "2026-11-23",
   "chunks": [
     {
+      "section": "",
+      "content": "\nTries a cheap exact match first and only falls back to full-text search on a miss, exposing whether anything matched. Worth keeping as a latency-saving search shape.\n\n**Project**: internal-app · **Stack**: ruby/rails · **Where**: `app/queries/search_items_query.rb`\n"
+    },
+    {
       "section": "Code",
-      "content": "## Code\n```ruby\n# frozen_string_literal: true\n\nclass SearchItemsQuery < ActionQuery\n  attr_reader :terms\n\n  def initialize(scope: Item, params: {})\n    @initial_scope = scope.includes(:manufacturer, :item_category, :recalls,\n                                    documents: { file_attachment: :blob })\n                          .where.not(item_category: ItemCategory.find_by(name: \"part\"))\n    @params = params\n    @terms = params[:terms]\n    @successful = false\n  end\n\n  def call\n    initial_scope\n      .then(&method(:search))\n  end\n\n  def successful?\n    @successful\n  end\n\n  private\n\n  attr_reader :initial_scope, :params\n\n  def search(scope)\n    return scope.none if terms.blank?\n\n    results = scope.where(model: terms)\n    if results.exists?\n      @successful = true\n      return results\n    end\n\n    results = scope.full_text_search(terms)\n    @successful = true if results.exists?\n    results\n  end\nend\n```"
+      "content": "## Code\n```ruby\n# frozen_string_literal: true\n\nclass SearchItemsQuery < ActionQuery\n  attr_reader :terms\n\n  def initialize(scope: Item, params: {})\n    @initial_scope = scope.includes(:manufacturer, :item_category, :recalls,\n                                    documents: { file_attachment: :blob })\n                          .where.not(item_category: ItemCategory.find_by(name: \"part\"))\n    @params = params\n    @terms = params[:terms]\n    @successful = false\n  end\n\n  def call\n    initial_scope\n      .then(&method(:search))\n  end\n\n  def successful?\n    @successful\n  end\n\n  private\n\n  attr_reader :initial_scope, :params\n\n  def search(scope)\n    return scope.none if terms.blank?\n\n    results = scope.where(model: terms)\n    if results.exists?\n      @successful = true\n      return results\n    end\n\n    results = scope.full_text_search(terms)\n    @successful = true if results.exists?\n    results\n  end\nend\n```\n"
     },
     {
       "section": "Why it matters",
-      "content": "## Why it matters\n- Exact `where` plus `exists?` short-circuits the expensive `pg_search` path on the common hit, saving a full-text query per exact lookup.\n- `successful?` flag lets controllers decide between results, empty-state, or suggestion UI without re-querying.\n- `scope.none` on blank terms avoids accidental full-table scans from empty input."
+      "content": "## Why it matters\n- Exact `where` plus `exists?` short-circuits the expensive `pg_search` path on the common hit, saving a full-text query per exact lookup.\n- `successful?` flag lets controllers decide between results, empty-state, or suggestion UI without re-querying.\n- `scope.none` on blank terms avoids accidental full-table scans from empty input.\n"
     }
   ],
   "abstract": null,

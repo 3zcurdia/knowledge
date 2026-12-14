@@ -5,9 +5,33 @@
   "category": "projects/omarchy-pc",
   "type": "projects",
   "summary": "Complete parts list for the Omarchy desktop PC build, assembled before the end of 2025 with an approximate total paid of ~$1100 USD. Per-part prices are omitted as they no longer reflect real expense; the public build is shared on PCPartPicker. The AM5 system centers on an AMD Ryzen 5 7500F six-core tray CPU cooled by a Thermalright Phantom Spirit 120, a Gigabyte B650M AORUS ELITE AX micro ATX motherboard, 32 GB Kingston FURY Beast DDR5-5200 memory, a 2 TB Crucial P3 Plus PCIe 4.0 NVMe SSD, a Zotac Twin Edge OC RTX 5060 Ti 16 GB GPU, a Lian Li A3-mATX case, and a 650 W ADATA XPG CORE Reactor Gold PSU.",
-  "keywords": ["pc build", "parts list", "amd", "ryzen", "rtx 5060 ti", "am5", "omarchy", "desktop", "nvme", "ddr5"],
-  "entities": ["AMD Ryzen 5 7500F", "Thermalright Phantom Spirit 120", "Gigabyte B650M AORUS ELITE AX", "Kingston FURY Beast", "Crucial P3 Plus", "Zotac Twin Edge OC GeForce RTX 5060 Ti 16 GB", "Lian Li A3-mATX", "ADATA XPG CORE Reactor 650", "PCPartpicker"],
-  "see_also": [],
+  "keywords": [
+    "pc build",
+    "parts list",
+    "amd",
+    "ryzen",
+    "rtx 5060 ti",
+    "am5",
+    "omarchy",
+    "desktop",
+    "nvme",
+    "ddr5"
+  ],
+  "entities": [
+    "AMD Ryzen 5 7500F",
+    "Thermalright Phantom Spirit 120",
+    "Gigabyte B650M AORUS ELITE AX",
+    "Kingston FURY Beast",
+    "Crucial P3 Plus",
+    "Zotac Twin Edge OC GeForce RTX 5060 Ti 16 GB",
+    "Lian Li A3-mATX",
+    "ADATA XPG CORE Reactor 650",
+    "PCPartpicker"
+  ],
+  "see_also": [
+    "../../notes/qwen-3-6-model-hardware-fit-guide.md",
+    "../../captures/patterns/ai-movie-upscaling-pipeline.md"
+  ],
   "source": "inbox/agents/omarchy-pc-hardware-parts.md",
   "processed_at": "2026-07-02",
   "chunks": [
