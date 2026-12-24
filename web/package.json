@@ -10,7 +10,7 @@
     "index": "pagefind --site _site"
   },
   "devDependencies": {
-    "@11ty/eleventy": "3.1.8",
+    "@11ty/eleventy": "3.2.0",
     "@11ty/eleventy-plugin-syntaxhighlight": "5.0.2",
     "pagefind": "1.6.0"
   }
